@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { HTMLInputTypeAttribute, ReactNode } from "react";
 
 type TransformerRecord = {
   id: number;
@@ -460,14 +461,14 @@ export default function TrafoDegisimRaporu({
   </div>;
 }
 
-function Section({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
+function Section({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return <section className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
     <div className="mb-4 border-b border-slate-100 pb-3"><h2 className="text-sm font-black text-slate-900">{title}</h2><p className="mt-1 text-xs text-slate-500">{subtitle}</p></div>
     {children}
   </section>;
 }
 
-function Field({ label, value: current, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
+function Field({ label, value: current, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: HTMLInputTypeAttribute }) {
   return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span><input type={type} value={current} onChange={e => onChange(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"/></label>;
 }
 
