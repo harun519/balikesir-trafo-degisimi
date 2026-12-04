@@ -690,16 +690,16 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(47,<> {head("Muhtemel Arızalanma Nedeni",4)}{cell(form.muhtemelNeden,4)}</>)}
         {row(48,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
         {row(49,<> 
-          {cell("")}{head("Tanzim Eden")}{cell("")}{head("Kontrol Eden",2)}{cell("")}{head("Onaylayan",2)}
+          {head("")}{head("Tanzim Eden",2)}{head("Kontrol Eden",3)}{head("Onaylayan",2)}
         </>, "tr-signature-row tr-signature-head")}
         {row(50,<> 
-          {head("Tarih")}{cell(form.tanzimTarihi || "")}{cell("")}{cell(form.kontrolTarihi || "",2)}{cell("")}{cell(form.onayTarihi || "")}<td rowSpan={3} className="tr-excel-note-cell">{form.onayNotu || ""}</td>
+          {head("Tarih")}{cell(form.tanzimTarihi || "",2)}{cell(form.kontrolTarihi || "",3)}{cell(form.onayTarihi || "",2)}
         </>, "tr-signature-row")}
         {row(51,<> 
-          {head("Adı Soyadı")}{cell(form.tanzimEden || "")}{cell("")}{cell(form.kontrolEden || "",2)}{cell("")}{cell(form.onaylayan || "")}
+          {head("Adı Soyadı")}{cell(form.tanzimEden || "",2)}{cell(form.kontrolEden || "",3)}{cell(form.onaylayan || "",2)}
         </>, "tr-signature-row")}
         {row(52,<> 
-          {head("İmzası")}{cell("")}{cell("")}{cell("",2)}{cell("")}{cell("")}
+          {head("İmzası")}{cell("",2)}{cell("",3)}{cell("",2)}
         </>, "tr-signature-row tr-signature-sign")}
       </tbody>
     </table>
