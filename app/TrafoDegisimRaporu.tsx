@@ -360,16 +360,10 @@ export default function TrafoDegisimRaporu({
           form.muhtemelNeden ? "Muhtemel arıza nedeni: " + form.muhtemelNeden : "",
         ].filter(Boolean).join("\n") || null,
       };
-      const { data: newRecordId, error: createError } = await supabase.rpc("trafo_create_from_report2026", { record_data: recordData });
+      const { data: newRecordId, error: createError } = await supabase.rpc("trafo_create_from_report2026", { record_data: recordData, report_data: form });
       if (createError) throw createError;
       const createdId = Number(newRecordId);
       if (!Number.isSafeInteger(createdId) || createdId <= 0) throw new Error("Yeni kayıt oluşturuldu ancak kayıt numarası alınamadı. Kayıtlar sayfasından kontrol edin.");
-      const { error: reportError } = await supabase.from("trafo_degisim_raporlari").insert({
-        record_id: createdId,
-        created_by: userId,
-        ...payload,
-      });
-      if (reportError) throw new Error("Yeni değişim #" + createdId + " oluşturuldu; ancak ayrıntılı form kaydedilemedi: " + reportError.message);
       setKayitDurumu("Yeni değişim #" + createdId + " oluşturuldu ve form kaydedildi.");
       setMesaj("Yeni trafo değişim kaydı ve raporu başarıyla oluşturuldu.");
       await onCreated(createdId);
@@ -520,7 +514,7 @@ export default function TrafoDegisimRaporu({
 
         <div className="flex flex-wrap justify-end gap-2 rounded-2xl border border-slate-200 bg-white p-4">
           <button type="button" onClick={() => window.print()} className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-black text-blue-700">PDF / Yazdır</button>
-          <button type="button" onClick={kaydet} disabled={kaydediliyor || yukleniyor} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-black text-white disabled:opacity-50">{kaydediliyor ? "Kaydediliyor…" : "Formu Kaydet"}</button>
+          <button type="button" onClick={kaydet} disabled={kaydediliyor || yukleniyor} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-black text-white disabled:opacity-50">{kaydediliyor ? "Kaydediliyor…" : recordId === "__new__" ? "Yeni Değişimi Oluştur" : "Formu Kaydet"}</button>
         </div>
       </>}
     </div>
