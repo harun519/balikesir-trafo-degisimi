@@ -688,13 +688,26 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(47,<> {head("Muhtemel Arızalanma Nedeni",4)}{cell(form.muhtemelNeden,4)}</>)}
         
         {row(49,<td colSpan={8} className="tr-signature-wrap">
-          <table className="tr-signature-excel">
-            <colgroup>{Array.from({length:8},(_,i)=><col key={i} style={{width:"12.5%"}}/>)}</colgroup>
+          <table className="tr-signature-excel" style={{width:"100%",tableLayout:"fixed",borderCollapse:"collapse"}}>
+            <colgroup>{Array.from({length:6},(_,i)=><col key={i} style={{width:"16.6667%"}}/>)}</colgroup>
             <tbody>
-              <tr className="tr-signature-head"><th colSpan={2}>Tanzim Eden</th><th colSpan={3}>Kontrol Eden</th><th colSpan={3}>Onaylayan</th></tr>
-              <tr className="tr-signature-row"><th>Tarih</th><td>{formatDate(form.tanzimTarihi)}</td><td colSpan={3}>{form.kontrolTarihi ? formatDate(form.kontrolTarihi) : ""}</td><th colSpan={2}>Adı Soyadı</th><td rowSpan={3} className="tr-signature-note">Onay Notu (Varsa):<br/>{form.onayNotu || ""}</td></tr>
-              <tr className="tr-signature-row"><th>Adı Soyadı</th><td>{form.tanzimEden || ""}</td><td colSpan={3}>{form.kontrolEden || ""}</td><td colSpan={2}>{form.onaylayan || ""}</td></tr>
-              <tr className="tr-signature-row tr-signature-sign"><th>İmzası</th><td></td><td colSpan={3}></td><td colSpan={2}></td></tr>
+              <tr className="tr-signature-head"><th colSpan={2}>Tanzim Eden</th><th colSpan={2}>Kontrol Eden</th><th colSpan={2}>Onaylayan</th></tr>
+              <tr className="tr-signature-row">
+                <th>Tarih</th><td>{formatDate(form.tanzimTarihi)}</td>
+                <th>Tarih</th><td>{form.kontrolTarihi ? formatDate(form.kontrolTarihi) : ""}</td>
+                <th>Tarih</th><td>{form.onayTarihi ? formatDate(form.onayTarihi) : ""}</td>
+              </tr>
+              <tr className="tr-signature-row">
+                <th>Adı Soyadı</th><td>{form.tanzimEden || ""}</td>
+                <th>Adı Soyadı</th><td>{form.kontrolEden || ""}</td>
+                <th>Adı Soyadı</th><td>{form.onaylayan || ""}</td>
+              </tr>
+              <tr className="tr-signature-row tr-signature-sign">
+                <th>İmzası</th><td className="tr-signature-line"></td>
+                <th>İmzası</th><td className="tr-signature-line"></td>
+                <th>İmzası</th><td className="tr-signature-line"></td>
+              </tr>
+              <tr className="tr-signature-row"><td colSpan={6} className="tr-signature-note">Onay Notu (Varsa): {form.onayNotu || ""}</td></tr>
             </tbody>
           </table>
         </td>, "tr-signature-outer")}      </tbody>
