@@ -471,6 +471,14 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
 .tr-excel-template tr:nth-child(14),.tr-excel-template tr:nth-child(15),.tr-excel-template tr:nth-child(16),.tr-excel-template tr:nth-child(17),.tr-excel-template tr:nth-child(18),.tr-excel-template tr:nth-child(19),.tr-excel-template tr:nth-child(20),.tr-excel-template tr:nth-child(21),.tr-excel-template tr:nth-child(22),.tr-excel-template tr:nth-child(23){height:18px}
 .tr-excel-template tr:nth-child(26) th{background:#e7e6e6!important;font-weight:800!important}
 .tr-excel-template tr:nth-child(n+49) th{font-weight:800!important}
+.tr-excel-template .tr-signature-row>td{box-sizing:border-box!important;vertical-align:top!important}
+.tr-excel-template .tr-signature-cell{padding:2px 5px!important;text-align:left!important}
+.tr-excel-template .tr-signature-label{display:block!important;font-size:inherit!important;font-weight:700!important;line-height:1.15!important}
+.tr-excel-template .tr-signature-value{display:block!important;min-height:12px!important;margin-top:2px!important;font-weight:400!important}
+.tr-excel-template .tr-signature-head th{text-align:center!important;vertical-align:middle!important}
+.tr-excel-template .tr-signature-sign td{height:17mm!important;vertical-align:top!important}
+.tr-excel-template .tr-signature-line{display:block!important;width:72%!important;margin:10mm auto 0!important;border-bottom:1px solid #333!important;height:0!important}
+
 @media print{
   /* Resmî OG/AG Trafo Değişim-Montaj formu: ikinci referans fotoğraftaki
      tek sayfa A4 dikey yerleşim, tablo genişliği ve alt imza blokları. */
@@ -488,6 +496,11 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
   .tr-excel-template tr:nth-child(9) th{font-size:6.4px!important}
   .tr-excel-template tr:nth-child(14),.tr-excel-template tr:nth-child(15),.tr-excel-template tr:nth-child(16),.tr-excel-template tr:nth-child(17),.tr-excel-template tr:nth-child(18),.tr-excel-template tr:nth-child(19),.tr-excel-template tr:nth-child(20),.tr-excel-template tr:nth-child(21),.tr-excel-template tr:nth-child(22),.tr-excel-template tr:nth-child(23){height:5mm!important}
   .tr-excel-template tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  .tr-excel-template .tr-signature-row>td{padding:2mm 2.5mm 1mm!important}
+  .tr-excel-template .tr-signature-value{min-height:4mm!important;margin-top:1mm!important}
+  .tr-excel-template .tr-signature-sign td{height:20mm!important}
+  .tr-excel-template .tr-signature-line{margin-top:13mm!important;width:75%!important}
+
   .tr-excel-template thead{display:table-header-group}
   .tr-excel-template tfoot{display:table-footer-group}
 }
