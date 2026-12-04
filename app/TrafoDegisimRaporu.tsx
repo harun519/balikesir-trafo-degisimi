@@ -589,7 +589,7 @@ function TransformerEditor({ title, tone, value: data, onChange }: { title: stri
 }
 
 function PrintableReport({ record, form }: { record: TransformerRecord | null; form: ReportForm }) {
-  const cell = (v: unknown, span = 1, cls = "") => <td colSpan={span} className={cls}>{value(v)}</td>;
+  const cell = (v: unknown, span = 1, cls = "") => <td colSpan={span} className={cls}>{v === null || v === undefined ? "" : String(v)}</td>;
   const head = (v: string, span = 1) => <th colSpan={span}>{v}</th>;
   const reason = (name: string) => form.degisimNedenleri.some(x => x.toLocaleUpperCase("tr-TR").includes(name)) ? "✓" : "";
   const row = (n: number, children: ReactNode, cls = "") => <tr key={n} className={cls}>{children}</tr>;
@@ -645,10 +645,10 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(46,<> {head("Sökülen Hasarlı Trafodaki görünür hasarlar/kusurlar",4)}{cell(form.gorunurHasar,4)}</>)}
         {row(47,<> {head("Muhtemel Arızalanma Nedeni",4)}{cell(form.muhtemelNeden,4)}</>)}
         {row(48,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
-        {row(49,<> {head("Tanzim Eden",2)}{head("Kontrol Eden",3)}{head("Onaylayan",2)}{cell("")}</>)}
-        {row(50,<> {head("Tarih",1)}{cell(form.tanzimTarihi,1)}{head("Adı Soyadı",1)}{cell(form.tanzimEden,2)}{head("Tarih",1)}{cell(form.kontrolTarihi,1)}{head("Onay Notu (Varsa):",1)}</>)}
-        {row(51,<> {head("Adı Soyadı",1)}{cell(form.tanzimEden,1)}{head("Unvan",1)}{cell(form.kontrolUnvan,2)}{head("Adı Soyadı",1)}{cell(form.onaylayan,1)}{cell(form.onayNotu,1)}</>)}
-        {row(52,<> {head("İmzası",1)}{cell("________________",1)}{head("İmzası",1)}{cell("________________",2)}{head("İmzası",1)}{cell("________________",1)}{cell(form.onayNotu,1)}</>)}
+        {row(49,<> {cell("")}{head("Tanzim Eden",2)}{head("Kontrol Eden",2)}{cell("")}{head("Onaylayan",2)}</>)}
+        {row(50,<> {head("Tarih")}{cell(form.tanzimTarihi,2)}{cell(form.kontrolTarihi,2)}{cell(form.onayTarihi,2)}{cell(form.onayNotu)}</>)}
+        {row(51,<> {head("Adı Soyadı")}{cell(form.tanzimEden,2)}{cell(form.kontrolEden,2)}{cell(form.onaylayan,2)}{cell(form.onayNotu)}</>)}
+        {row(52,<> {head("İmzası")}{cell("________________",2)}{cell("________________",2)}{cell("________________",2)}{cell(form.onayNotu)}</>)}
       </tbody>
     </table>
   </div>;
