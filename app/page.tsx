@@ -603,8 +603,8 @@ async function kayitlariGetir(){
     let sonuc;
     try {
       sonuc = duzenlenenId
-        ? await supabase.from("trafo_degisim").update(veri).eq("id",duzenlenenId).select("id").maybeSingle()
-        : await supabase.from("trafo_degisim").insert(veri).select("id").single();
+        ? await supabase.from("trafo_degisim").update(veri).eq("id",duzenlenenId).select("*").maybeSingle()
+        : await supabase.from("trafo_degisim").insert(veri).select("*").single();
     } catch (err:any) {
       setGenelHata(err?.message||"Kayıt işlemi tamamlanamadı.");
       setKaydediliyor(false);
@@ -618,7 +618,7 @@ async function kayitlariGetir(){
     }
     setBasariMesaji(duzenlenenId?"Kayıt başarıyla güncellendi.":"Yeni trafo değişim kaydı başarıyla eklendi.");
     try{localStorage.removeItem("trafo_yeni_kayit_taslak");setTaslakVar(false);}catch{}
-    formTemizle();await kayitlariGetir();if(yonetici&&sayfa==="loglar")await auditLoglariGetir();setKaydediliyor(false);setSayfa("kayitlar");window.scrollTo({top:0,behavior:"smooth"});
+    formTemizle();await kayitlariGetir();window.dispatchEvent(new CustomEvent("trafo-kayit-guncellendi",{detail:{kayit:sonuc.data}}));if(yonetici&&sayfa==="loglar")await auditLoglariGetir();setKaydediliyor(false);setSayfa("kayitlar");window.scrollTo({top:0,behavior:"smooth"});
     setTimeout(()=>setBasariMesaji(""),3000);
   }
 
