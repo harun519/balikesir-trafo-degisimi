@@ -83,8 +83,10 @@ type ReportForm = {
   tanzimTarihi: string;
   tanzimEden: string;
   tanzimUnvan: string;
+  kontrolTarihi: string;
   kontrolEden: string;
   kontrolUnvan: string;
+  onayTarihi: string;
   onaylayan: string;
   onayUnvan: string;
   onayNotu: string;
@@ -128,7 +130,7 @@ function baseForm(record: TransformerRecord): ReportForm {
     raporTarihi: today(),
     raporNo: "",
     isletmeMudurlugu: "",
-    isletmeSefligi: record.ilce || "",
+    isletmeSefligi: "",
     il: "BALIKESİR",
     ilce: record.ilce || "",
     belde: "",
@@ -141,7 +143,7 @@ function baseForm(record: TransformerRecord): ReportForm {
     digerNeden: record.degisim_nedeni || "",
     arizaTarihi: "",
     arizaSaati: "",
-    enerjiVermeTarihi: record.tarih || "",
+    enerjiVermeTarihi: "",
     enerjiVermeSaati: "",
     sokulen: {
       ...EMPTY_TRANSFORMER,
@@ -178,8 +180,10 @@ function baseForm(record: TransformerRecord): ReportForm {
     tanzimTarihi: today(),
     tanzimEden: "",
     tanzimUnvan: "",
+    kontrolTarihi: "",
     kontrolEden: "",
     kontrolUnvan: "",
+    onayTarihi: "",
     onaylayan: "",
     onayUnvan: "",
     onayNotu: "",
@@ -442,8 +446,10 @@ export default function TrafoDegisimRaporu({
             <Field label="Tanzim tarihi" type="date" value={form.tanzimTarihi} onChange={v => patch("tanzimTarihi", v)}/>
             <Field label="Tanzim eden · Ad Soyad" value={form.tanzimEden} onChange={v => patch("tanzimEden", v)}/>
             <Field label="Tanzim eden · Unvan" value={form.tanzimUnvan} onChange={v => patch("tanzimUnvan", v)}/>
+            <Field label="Kontrol tarihi" type="date" value={form.kontrolTarihi} onChange={v => patch("kontrolTarihi", v)}/>
             <Field label="Kontrol eden · Ad Soyad" value={form.kontrolEden} onChange={v => patch("kontrolEden", v)}/>
             <Field label="Kontrol eden · Unvan" value={form.kontrolUnvan} onChange={v => patch("kontrolUnvan", v)}/>
+            <Field label="Onay tarihi" type="date" value={form.onayTarihi} onChange={v => patch("onayTarihi", v)}/>
             <Field label="Onaylayan · Ad Soyad" value={form.onaylayan} onChange={v => patch("onaylayan", v)}/>
             <Field label="Onaylayan · Unvan" value={form.onayUnvan} onChange={v => patch("onayUnvan", v)}/>
             <TextArea label="Onay notu" value={form.onayNotu} onChange={v => patch("onayNotu", v)} rows={2}/>
@@ -544,10 +550,13 @@ function PrintableReport({ record, form }: { record: TransformerRecord; form: Re
     <table className="tr-print-table tr-signatures">
       <tbody>
         <tr><th colSpan={4}>TANZİM · KONTROL · ONAY</th></tr>
-        <tr><th>Tanzim Tarihi</th>{cell(formatDate(form.tanzimTarihi))}<th>Onay Notu</th><td rowSpan={3}>{value(form.onayNotu)}</td></tr>
-        <tr><th>Tanzim Eden</th><td>{value(form.tanzimEden)}<br/>{value(form.tanzimUnvan)}<br/><span>İmza: __________________</span></td><th>Kontrol Eden</th></tr>
-        <tr><th>Kontrol Eden</th><td>{value(form.kontrolEden)}<br/>{value(form.kontrolUnvan)}<br/><span>İmza: __________________</span></td><th>Onaylayan</th></tr>
-        <tr><th>Onaylayan</th><td>{value(form.onaylayan)}<br/>{value(form.onayUnvan)}<br/><span>İmza: __________________</span></td><th>İmza</th><td>__________________</td></tr>
+        <tr><th>TANZİM EDEN</th><th>KONTROL EDEN</th><th>ONAYLAYAN</th><th>ONAY NOTU</th></tr>
+        <tr>
+          <td>Tarih: {formatDate(form.tanzimTarihi)}<br/>Ad Soyad: {value(form.tanzimEden)}<br/>Unvan: {value(form.tanzimUnvan)}<br/>İmza: __________________</td>
+          <td>Tarih: {formatDate(form.kontrolTarihi)}<br/>Ad Soyad: {value(form.kontrolEden)}<br/>Unvan: {value(form.kontrolUnvan)}<br/>İmza: __________________</td>
+          <td>Tarih: {formatDate(form.onayTarihi)}<br/>Ad Soyad: {value(form.onaylayan)}<br/>Unvan: {value(form.onayUnvan)}<br/>İmza: __________________</td>
+          <td>{value(form.onayNotu)}</td>
+        </tr>
       </tbody>
     </table>
     <footer className="tr-print-footer">Balıkesir Trafo Değişim Sistemi · Uygulama kaydı: {record.id} · Çıktı tarihi: {new Date().toLocaleDateString("tr-TR")}</footer>
