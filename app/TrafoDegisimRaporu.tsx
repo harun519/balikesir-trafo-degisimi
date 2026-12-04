@@ -651,8 +651,6 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(9,<> {head("Yanık: "+reason("YANIK"))}{head("Kısmi Arızalı: "+reason("KISMİ"))}{head("Arıza Riski/İhtimali: "+reason("RİSK"))}{cell("")}{head("Güç Değişimi: "+reason("GÜÇ"))}{head("Yeni Montaj: "+reason("YENİ"))}{head("Diğer: "+(form.digerNeden?"✓":"")+"",2)}</>)}
         {row(10,<> {head("Arıza/Kesinti Tarihi: Saati:",2)}{cell(formatDate(form.arizaTarihi),2)}{head("Enerji Verme Tarihi: Saati:",2)}{cell(formatDate(form.enerjiVermeTarihi),2)}</>)}
         {row(11,<> {cell("",2)}{cell(form.arizaSaati,2)}{cell("",2)}{cell(form.enerjiVermeSaati,2)}</>)}
-        {row(11,<>{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
-        {row(12,<>{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
         {row(13,<>{head("DEĞİŞEN TRAFO BİLGİLERİ:",3)}{head("Sökülen",1)}{head("Takılan",1)}{head("Sökülen Trafonun",3)}</>)}
         {row(14,<> {head("Markası",3)}{cell(form.sokulen.marka)}{cell(form.takilan.marka)}{head("Ömrü: "+value(form.sokulenOmu)+" yıl",3)}</>)}
         {row(15,<> {head("Seri No",3)}{cell(form.sokulen.seriNo)}{cell(form.takilan.seriNo)}{head("Değişim Faslı")}{cell("")}{cell("")}</>)}
@@ -688,37 +686,17 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(45,<> {head("Trafonun Arızada Maruz Kaldığı Başka Dış Etkiler (Varsa)",4)}{cell(form.disEtkiler,4)}</>)}
         {row(46,<> {head("Sökülen Hasarlı Trafodaki görünür hasarlar/kusurlar",4)}{cell(form.gorunurHasar,4)}</>)}
         {row(47,<> {head("Muhtemel Arızalanma Nedeni",4)}{cell(form.muhtemelNeden,4)}</>)}
-        {row(48,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
+        
         {row(49,<td colSpan={8} className="tr-signature-wrap">
-          <div className="tr-signature-layout">
-            <table className="tr-signature-block tr-signature-author">
-              <colgroup><col style={{width:"34%"}}/><col style={{width:"66%"}}/></colgroup>
-              <tbody>
-                <tr><th colSpan={2}>Tanzim Eden</th></tr>
-                <tr><th>Tarih</th><td>{formatDate(form.tanzimTarihi)}</td></tr>
-                <tr><th>Adı Soyadı</th><td>{form.tanzimEden || ""}</td></tr>
-                <tr><th>İmzası</th><td></td></tr>
-              </tbody>
-            </table>
-            <table className="tr-signature-block tr-signature-control">
-              <colgroup><col style={{width:"100%"}}/></colgroup>
-              <tbody>
-                <tr><th>Kontrol Eden</th></tr>
-                <tr><td>{form.kontrolEden || ""}</td></tr>
-                <tr><td>{form.kontrolUnvan || ""}</td></tr>
-                <tr><td></td></tr>
-              </tbody>
-            </table>
-            <table className="tr-signature-block tr-signature-approval">
-              <colgroup><col style={{width:"56%"}}/><col style={{width:"44%"}}/></colgroup>
-              <tbody>
-                <tr><th colSpan={2}>Onaylayan</th></tr>
-                <tr><th>{form.onaylayan || "Adı Soyadı"}</th><td rowSpan={3} className="tr-signature-note">Onay Notu (Varsa):<br/>{form.onayNotu || ""}</td></tr>
-                <tr><th>{formatDate(form.onayTarihi)}</th></tr>
-                <tr><th>İmzası</th></tr>
-              </tbody>
-            </table>
-          </div>
+          <table className="tr-signature-excel">
+            <colgroup>{Array.from({length:8},(_,i)=><col key={i} style={{width:"12.5%"}}/>)}</colgroup>
+            <tbody>
+              <tr className="tr-signature-head"><th colSpan={2}>Tanzim Eden</th><th colSpan={3}>Kontrol Eden</th><th colSpan={3}>Onaylayan</th></tr>
+              <tr className="tr-signature-row"><th>Tarih</th><td>{formatDate(form.tanzimTarihi)}</td><td colSpan={3}>{form.kontrolTarihi ? formatDate(form.kontrolTarihi) : ""}</td><th colSpan={2}>Adı Soyadı</th><td rowSpan={3} className="tr-signature-note">Onay Notu (Varsa):<br/>{form.onayNotu || ""}</td></tr>
+              <tr className="tr-signature-row"><th>Adı Soyadı</th><td>{form.tanzimEden || ""}</td><td colSpan={3}>{form.kontrolEden || ""}</td><td colSpan={2}>{form.onaylayan || ""}</td></tr>
+              <tr className="tr-signature-row tr-signature-sign"><th>İmzası</th><td></td><td colSpan={3}></td><td colSpan={2}></td></tr>
+            </tbody>
+          </table>
         </td>, "tr-signature-outer")}      </tbody>
     </table>
   </div>;
