@@ -301,8 +301,10 @@ export default function TrafoHarita() {
   const eslesen = (p: any) => {
     const keys: [string, any][] = [
       ["L", prop(p, "LOKASYON_I")],
-      ["T", prop(p, "ID", "GIS_ID")],
-      ["R", prop(p, "TR", "KODU")],
+      ["T", p?.ID],
+      ["T", p?.GIS_ID],
+      ["R", p?.TR],
+      ["R", p?.KODU],
     ];
     const sonuc = new Map<number, DegisimKaydi>();
     for (const [prefix, value] of keys) {
