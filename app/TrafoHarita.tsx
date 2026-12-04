@@ -18,6 +18,8 @@ type HaritaSinifi = "DIREK" | "BINA";
 type DegisimFiltre = "TUMU" | "DEGISEN" | "DEGISMEYEN";
 type DegisimKaydi = {
   id: number;
+  ilce: string | null;
+  mahalle: string | null;
   trafo_id: string | null;
   lokasyon_id: string | null;
   tr: string | null;
@@ -42,7 +44,7 @@ function cacheDegisimleriniOku():DegisimKaydi[]{
   try{
     const v=JSON.parse(localStorage.getItem(TRAFO_CACHE_KEY)||"[]");
     if(!Array.isArray(v))return [];
-    return v.map((x:any)=>({id:Number(x?.id||0),trafo_id:x?.trafo_id??null,lokasyon_id:x?.lokasyon_id??null,tr:x?.tr??null,tarih:x?.tarih??null,degisim_nedeni:x?.degisim_nedeni??null,aciklama:x?.aciklama??null}));
+    return v.map((x:any)=>({id:Number(x?.id||0),ilce:x?.ilce??null,mahalle:x?.mahalle??null,trafo_id:x?.trafo_id??null,lokasyon_id:x?.lokasyon_id??null,tr:x?.tr??null,tarih:x?.tarih??null,degisim_nedeni:x?.degisim_nedeni??null,aciklama:x?.aciklama??null}));
   }catch{return [];}
 }
 const NEDEN_RENKLERI = [
@@ -59,6 +61,21 @@ const NEDEN_RENKLERI = [
 const norm = (v: any) => String(v ?? "").trim();
 const anahtar = (v: any) => String(v ?? "").trim().replace(/(\.0+)$|(?<=\d)\.0+$/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "I").replace(/İ/g, "I").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim().replace(/\s+/g, " ");
 const esc = (v: any) => String(v ?? "—").replace(/[&<>'\"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c] || c));
+const GIS_KIMLIK_ALANLARI = new Set([
+  "LOKASYONI", "LOKASYONID", "LOKASYON", "LOKASYONNO",
+  "ID", "TRAFOID", "TRAFID", "GISID", "TR",
+  "TRAFOBOLGEADI", "KODU", "KOD", "SAYACKODU",
+]);
+function gisKimlikleri(properties: GeoFeature["properties"]) {
+  return Object.entries(properties)
+    .filter(([name]) => GIS_KIMLIK_ALANLARI.has(anahtar(name).replace(/ /g, "")))
+    .map(([, value]) => anahtar(value))
+    .filter(Boolean);
+}
+function bolgeAdiAnahtari(ilce: unknown, mahalle: unknown, ad: unknown) {
+  const parts = [ilce, mahalle, ad].map(anahtar);
+  return parts.every(Boolean) ? `ADI:${parts.join(":")}` : "";
+}
 const prop = (p: any, ...keys: string[]) => { for (const k of keys) if (p?.[k] != null && String(p[k]).trim() !== "") return p[k]; return ""; };
 const shpTipiEtiket = (p: any) => anahtar(prop(p, "TIPI")) === "HARICI" ? "HARİCİ" : anahtar(prop(p, "TIPI")) === "DAHILI" ? "DAHİLİ" : norm(prop(p, "TIPI")) || "Bilinmiyor";
 const haritaSinifiEtiket = (p: any) => p?.__HARITA_SINIFI === "BINA" ? "Bina Tipi" : "Direk Tipi";
@@ -277,6 +294,7 @@ export default function TrafoHarita() {
   const [degisimKayitlari, setDegisimKayitlari] = useState<DegisimKaydi[]>([]), [degisimYukleniyor, setDegisimYukleniyor] = useState(false), [eslesenSayisi, setEslesenSayisi] = useState(0), [tekDegisimSayisi, setTekDegisimSayisi] = useState(0), [cokDegisimSayisi, setCokDegisimSayisi] = useState(0);
   const [merkezi, setMerkezi] = useState(false), [adminMi, setAdminMi] = useState(false), [envanterIslem, setEnvanterIslem] = useState(false);
 
+  const envanterEslesmeleri = useRef({ kimlikler: new Set<string>(), benzersizAdlar: new Set<string>() });
   const [nedenFiltre,setNedenFiltre]=useState("");
   const supabase = useMemo(getSupabaseBrowserClient, []);
   const degisimIndex = useMemo(() => {
@@ -286,6 +304,8 @@ export default function TrafoHarita() {
     for (const kayit of degisimKayitlari) {
       const keys = [kayit.lokasyon_id, kayit.trafo_id, kayit.tr]
         .map(anahtar).filter(Boolean);
+      const ad = bolgeAdiAnahtari(kayit.ilce, kayit.mahalle, kayit.tr);
+      if (ad) keys.push(ad);
       for (const key of new Set(keys)) {
         if (!idx.has(key)) idx.set(key, []);
         const grup = idx.get(key)!;
@@ -297,21 +317,18 @@ export default function TrafoHarita() {
   }, [degisimKayitlari]);
 
   const eslesen = (p: any) => {
-    // SHP kolonları dosyaya göre değişebiliyor. Bir kategoride ilk dolu kolonu
-    // seçmek yerine, tüm bilinen kimlik kolonlarını exact-normalized eşleştir.
-    const alanlar = new Set([
-      "LOKASYONI", "LOKASYONID", "LOKASYON", "LOKASYONNO",
-      "ID", "TRAFOID", "TRAFID", "GISID", "TR",
-      "TRAFOBOLGEADI", "KODU", "KOD", "SAYACKODU",
-    ]);
-    const values = Object.entries(p || {})
-      .filter(([name, value]) => alanlar.has(anahtar(name).replace(/ /g, "")) && value != null && String(value).trim() !== "")
-      .map(([, value]) => value);
     const sonuc = new Map<number, DegisimKaydi>();
-    for (const value of values) {
-      const key = anahtar(value);
-      if (!key) continue;
+    for (const key of gisKimlikleri(p || {})) {
       for (const kayit of degisimIndex.get(key) || []) sonuc.set(kayit.id, kayit);
+    }
+    const ad = bolgeAdiAnahtari(prop(p, "ILCE"), prop(p, "MAHALLE"), prop(p, "ADI"));
+    const { kimlikler, benzersizAdlar } = envanterEslesmeleri.current;
+    if (benzersizAdlar.has(ad)) {
+      for (const kayit of degisimIndex.get(ad) || []) {
+        if (![kayit.lokasyon_id, kayit.trafo_id].some(value => kimlikler.has(anahtar(value)))) {
+          sonuc.set(kayit.id, kayit);
+        }
+      }
     }
     return [...sonuc.values()].sort((a, b) => String(b.tarih || "").localeCompare(String(a.tarih || "")));
   };
@@ -321,6 +338,16 @@ export default function TrafoHarita() {
     const hamNoktalar = a.nokta.features.filter(f => anahtar(prop(f.properties || {}, "MULKIYET")) !== "OZEL");
     const binaFeatures = a.bina.features.filter(f => anahtar(prop(f.properties || {}, "MULKIYET")) !== "OZEL");
     const noktaFeatures = noktalariSiniflandir(hamNoktalar, binaFeatures);
+    const kimlikler = new Set<string>();
+    const adSayilari = new Map<string, number>();
+    for (const { properties } of a.nokta.features) {
+      const p = properties || {};
+      for (const kimlik of gisKimlikleri(p)) kimlikler.add(kimlik);
+      const ad = bolgeAdiAnahtari(prop(p, "ILCE"), prop(p, "MAHALLE"), prop(p, "ADI"));
+      if (ad) adSayilari.set(ad, (adSayilari.get(ad) || 0) + 1);
+    }
+    const benzersizAdlar = new Set([...adSayilari].filter(([, count]) => count === 1).map(([ad]) => ad));
+    envanterEslesmeleri.current = { kimlikler, benzersizAdlar };
     pointData.current = { type: "FeatureCollection", features: noktaFeatures };
     buildingData.current = { type: "FeatureCollection", features: binaFeatures };
     setUyumsuzSayisi(noktaFeatures.filter(f => !!f.properties?.__TIP_UYUMSUZ).length);
@@ -361,7 +388,7 @@ export default function TrafoHarita() {
       if(kapandi)return;
       const liste=(e as CustomEvent).detail?.kayitlar;
       if(Array.isArray(liste)){
-        setDegisimKayitlari(liste.map((x:any)=>({id:Number(x?.id||0),trafo_id:x?.trafo_id??null,lokasyon_id:x?.lokasyon_id??null,tr:x?.tr??null,tarih:x?.tarih??null,degisim_nedeni:x?.degisim_nedeni??null,aciklama:x?.aciklama??null})));
+        setDegisimKayitlari(liste.map((x:any)=>({id:Number(x?.id||0),ilce:x?.ilce??null,mahalle:x?.mahalle??null,trafo_id:x?.trafo_id??null,lokasyon_id:x?.lokasyon_id??null,tr:x?.tr??null,tarih:x?.tarih??null,degisim_nedeni:x?.degisim_nedeni??null,aciklama:x?.aciklama??null})));
         setDegisimYukleniyor(false);
       }else cacheYukle();
     };
@@ -713,4 +740,3 @@ export default function TrafoHarita() {
     </section>
   </div>;
 }
-
