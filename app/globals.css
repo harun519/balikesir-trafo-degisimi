@@ -421,3 +421,40 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
 :is(.recordPagination,.district-pagination,.district-dialog-pagination,.brands-pagination,.quality-pagination)>div>:is(span,b){display:block!important;width:110px!important;min-width:110px!important;text-align:center!important;font-variant-numeric:tabular-nums;white-space:nowrap!important;margin:0!important;padding:0!important}
 @media(max-width:650px){:is(.recordPagination,.district-pagination,.district-dialog-pagination,.brands-pagination,.quality-pagination){flex-direction:column!important;align-items:flex-end!important;gap:8px!important}}
 
+
+
+/* OG / AG Trafo Değişim / Montaj Raporu */
+.trafo-report-print{display:none}
+.tr-print-header{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:8px;margin-bottom:8px;color:#172b4d}
+.tr-print-header>div:first-child{display:flex;flex-direction:column;gap:3px;font-size:11px}
+.tr-print-header>div:first-child span{font-size:8px;letter-spacing:.12em;color:#64748b}
+.tr-print-header h1{grid-column:2;grid-row:1;font-size:16px;font-weight:900;text-align:center}
+.tr-print-meta{grid-column:1/-1;display:flex;justify-content:space-between;border-top:2px solid #17365d;padding:5px 0;font-size:9px}
+.tr-print-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 8px;color:#111827;font-size:8px}
+.tr-print-table th,.tr-print-table td{border:1px solid #5b6470;padding:4px 5px;vertical-align:top;overflow-wrap:anywhere}
+.tr-print-table th{background:#edf1f5;font-weight:800;text-align:left}
+.tr-print-table tr>th:first-child{width:28%}
+.tr-print-table tr>td{font-weight:500}
+.tr-print-table tr>th[colspan="4"]{background:#dce6f1;color:#16365d;font-size:8px;letter-spacing:.04em;text-align:left}
+.tr-signatures td{min-height:42px}
+.tr-signatures tr:not(:first-child) td{height:38px}
+.tr-print-footer{margin-top:4px;padding-top:4px;border-top:1px solid #cbd5e1;color:#64748b;font-size:7px;text-align:right}
+@media print{
+  @page{size:A4 landscape;margin:6mm}
+  html,body{width:100%!important;height:auto!important;background:#fff!important}
+  body *{visibility:hidden!important}
+  .trafo-report-print,.trafo-report-print *{visibility:visible!important}
+  .trafo-report-print{display:block!important;position:fixed!important;inset:0 auto auto 0!important;width:100%!important;padding:0!important;margin:0!important;background:#fff!important;color:#111827!important;font-family:Arial,Helvetica,sans-serif!important}
+  .trafo-report-screen{display:none!important}
+  .tr-print-header{grid-template-columns:1fr 2fr;gap:5px;margin-bottom:5px}
+  .tr-print-header>div:first-child{font-size:9px}
+  .tr-print-header h1{font-size:13px}
+  .tr-print-meta{padding:3px 0;font-size:7px}
+  .tr-print-table{font-size:6.4px;margin-bottom:5px;break-inside:auto;page-break-inside:auto}
+  .tr-print-table th,.tr-print-table td{padding:2px 3px;line-height:1.18;border:.5pt solid #333}
+  .tr-print-table th[colspan="4"]{font-size:6.5px;background:#dce6f1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tr-print-table th{background:#edf1f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tr-print-table tr{break-inside:avoid;page-break-inside:avoid}
+  .tr-signatures tr:not(:first-child) td{height:28px}
+  .tr-print-footer{font-size:6px;margin-top:2px;padding-top:2px}
+}
