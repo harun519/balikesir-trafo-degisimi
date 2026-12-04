@@ -474,7 +474,7 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
 @media print{
   /* Excel A:H raporunu tek A4 yatay sayfaya oturt; önceki 42mm üst boşluk
      ve portrait tanımı içeriği sayfanın küçük bir bölümüne sıkıştırıyordu. */
-  @page{size:A4 landscape;margin:5mm}
+  @page{size:A4 portrait;margin:7mm 6mm}
   html,body{width:100%!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important}
   body *{visibility:hidden!important}
   .trafo-report-print,.trafo-report-print *{visibility:visible!important}
