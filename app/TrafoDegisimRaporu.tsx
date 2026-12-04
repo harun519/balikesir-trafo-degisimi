@@ -678,7 +678,7 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(6,<>{"İli,İlçesi,Beldesi,Mahallesi,Köyü,Trafo Bölge Adı,Trafo Bölge No,Montaj yeri (Bina/Direk)".split(",").map((x,i)=>head(x))}</>, "tr-colheads")}
         {row(7,<> {cell(form.il)}{cell(form.ilce)}{cell(form.belde)}{cell(form.mahalle)}{cell(form.koy)}{cell(form.trafoBolgeAdi)}{cell(form.trafoBolgeNo)}{cell(form.montajYeri)}</>)}
         {row(8,<th colSpan={8} className="tr-section">TRAFO DEĞİŞİM NEDENİ: {form.degisimNedenleri.join(" · ") || value(form.digerNeden)}</th>)}
-        {row(9,<>{head(reasonLabel("Yanık","YANIK"))}{head(reasonLabel("Kısmi Arızalı","KISMİ"))}{head(reasonLabel("Arıza Riski/İhtimali","RİSK"),2)}{head(reasonLabel("Güç Değişimi","GÜÇ"))}{head(reasonLabel("Yeni Montaj","YENİ"))}{head(<span className="tr-reason-option"><span>Diğer:</span>{form.digerNeden?<span className="tr-reason-check" aria-label="Seçili">✓</span>:<span className="tr-reason-empty"/>}</span>,2)}</>)}
+        {row(9,<>{head(reasonLabel("Yanık","YANIK"))}{head(reasonLabel("Kısmi Arızalı","KISMİ"))}{head(reasonLabel("Arıza Riski/İhtimali","RİSK"),2)}{head(reasonLabel("Güç Değişimi","GÜÇ"))}{head(reasonLabel("Yeni Montaj","YENİ"))}{head(<span className="tr-reason-option"><span>Diğer:</span>{reason("DİĞER")}</span>,2)}</>)}
         {row(10,<> {head("Arıza/Kesinti Tarihi: Saati:",2)}{cell(formatDate(form.arizaTarihi),2)}{head("Enerji Verme Tarihi: Saati:",2)}{cell(formatDate(form.enerjiVermeTarihi),2)}</>)}
         {row(11,<> {cell("",2)}{cell(form.arizaSaati,2)}{cell("",2)}{cell(form.enerjiVermeSaati,2)}</>)}
         {row(13,<>{head("DEĞİŞEN TRAFO BİLGİLERİ:",3)}{head("Sökülen",1)}{head("Takılan",1)}{head("Sökülen Trafonun",3)}</>)}
