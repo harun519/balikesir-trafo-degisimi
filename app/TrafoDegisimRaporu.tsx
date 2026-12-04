@@ -565,7 +565,7 @@ function TransformerEditor({ title, tone, value: data, onChange }: { title: stri
   </div>;
 }
 
-function PrintableReport({ record, form }: { record: TransformerRecord; form: ReportForm }) {
+function PrintableReport({ record, form }: { record: TransformerRecord | null; form: ReportForm }) {
   const cell = (v: unknown) => <td>{value(v)}</td>;
   const transformerRows: { label: string; key: keyof TransformerInfo }[] = [
     { label: "Markası", key: "marka" }, { label: "Seri No", key: "seriNo" },
@@ -578,7 +578,7 @@ function PrintableReport({ record, form }: { record: TransformerRecord; form: Re
     <header className="tr-print-header">
       <div><b>ULUDAĞ ELEKTRİK DAĞITIM A.Ş.</b><span>SAHA TEKNİK RAPORU</span></div>
       <h1>OG / AG TRAFO DEĞİŞİM / MONTAJ RAPORU</h1>
-      <div className="tr-print-meta"><span>Rapor Tarihi: {formatDate(form.raporTarihi)}</span><span>Rapor No: {value(form.raporNo)}</span><span>Kayıt No: {value(record.sira_no || record.id)}</span></div>
+      <div className="tr-print-meta"><span>Rapor Tarihi: {formatDate(form.raporTarihi)}</span><span>Rapor No: {value(form.raporNo)}</span><span>Kayıt No: {value(record?.sira_no || record?.id || "Yeni değişim")}</span></div>
     </header>
 
     <table className="tr-print-table">
@@ -589,7 +589,9 @@ function PrintableReport({ record, form }: { record: TransformerRecord; form: Re
         <tr><th>İl</th>{cell(form.il)}<th>İlçesi</th>{cell(form.ilce)}</tr>
         <tr><th>Beldesi</th>{cell(form.belde)}<th>Mahallesi</th>{cell(form.mahalle)}</tr>
         <tr><th>Köyü</th>{cell(form.koy)}<th>Trafo Bölge Adı</th>{cell(form.trafoBolgeAdi)}</tr>
-        <tr><th>Trafo Bölge No</th>{cell(form.trafoBolgeNo)}<th>Montaj Yeri</th>{cell(form.montajYeri)}</tr>
+        <tr><th>Trafo Bölge No</th>{cell(form.trafoBolgeNo)}<th>Trafo ID</th>{cell(form.trafoId)}</tr>
+        <tr><th>Montaj Yeri</th>{cell(form.montajYeri)}<th>Değişim Tarihi</th>{cell(formatDate(form.degisimTarihi))}</tr>
+        <tr><th>Sistem Değişim Sınıfı</th><td colSpan={3}>{value(form.sistemDegisimNedeni)}</td></tr>
         <tr><th>TRAFO DEĞİŞİM NEDENİ</th><td colSpan={3}>{form.degisimNedenleri.length ? form.degisimNedenleri.join(" · ") : "—"}{form.digerNeden ? " / " + form.digerNeden : ""}</td></tr>
         <tr><th>Arıza / Kesinti Tarihi</th><td>{formatDate(form.arizaTarihi)} {value(form.arizaSaati)}</td><th>Enerji Verme Tarihi</th><td>{formatDate(form.enerjiVermeTarihi)} {value(form.enerjiVermeSaati)}</td></tr>
         <tr><th colSpan={4}>DEĞİŞEN TRAFO BİLGİLERİ</th></tr>
@@ -621,6 +623,6 @@ function PrintableReport({ record, form }: { record: TransformerRecord; form: Re
         </tr>
       </tbody>
     </table>
-    <footer className="tr-print-footer">Balıkesir Trafo Değişim Sistemi · Uygulama kaydı: {record.id} · Çıktı tarihi: {new Date().toLocaleDateString("tr-TR")}</footer>
+    <footer className="tr-print-footer">Balıkesir Trafo Değişim Sistemi · Uygulama kaydı: {value(record?.id || "Henüz oluşturulmadı")} · Çıktı tarihi: {new Date().toLocaleDateString("tr-TR")}</footer>
   </div>;
 }
