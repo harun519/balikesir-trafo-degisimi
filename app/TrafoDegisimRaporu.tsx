@@ -594,9 +594,10 @@ const BAĞLANTI_GRUPLARI = ["","DYN-11","YZN-11","YNd-11","Yd-11","Dd-0","Yy-0",
 const UK_DEGERLERI = ["","4","4,44","4,5","4,49","5","6","6,5","7"];
 const TRAFO_TIPLERI = ["","GEN. DEPOLU","GEN.DEPOLU","HERMETİK","KURU TİP","DÖKME REÇİNELİ"];
 const TAMIR_FIRMALARI = ["","SEM","ETİTAŞ","MAKSAN","ASTOR","BEST","ELTAŞ","ÖZTRAFO","DİĞER"];
-function ComboField({ label, value: current, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: string[] }) {
+function ComboField({ label, value: current, onChange, options, type = "text" }: { label: string; value: string; onChange: (value: string) => void; options: string[]; type?: string }) {
   const values = Array.from(new Set([...(current ? [current] : []), ...options]));
-  return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span><select value={current} onChange={e => onChange(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"><option value="">Seçiniz…</option>{values.filter(Boolean).map(option => <option key={option} value={option}>{option}</option>)}</select></label>;
+  const controlClass = "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
+  return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span>{options.length ? <select value={current} onChange={e => onChange(e.target.value)} className={controlClass}><option value="">Seçiniz…</option>{values.filter(Boolean).map(option => <option key={option} value={option}>{option}</option>)}</select> : <input type={type} value={current} onChange={e => onChange(e.target.value)} className={controlClass}/>}</label>;
 }
 function SelectField({ label, value: current, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: string[] }) {
   return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span><select value={current} onChange={e => onChange(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500">{options.map(option => <option key={option} value={option}>{option || "Seçiniz…"}</option>)}</select></label>;
