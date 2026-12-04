@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import type { HTMLInputTypeAttribute, ReactNode } from "react";
+import { normalizeTrafoRecord } from "./record-validation";
 
 type TransformerRecord = {
   id: number;
@@ -227,17 +228,53 @@ function formatDate(v: string) {
   return parts.length === 3 ? parts.reverse().join(".") : v;
 }
 
+function formaAitKayitAlanlari(form: ReportForm) {
+  return {
+    tarih: form.degisimTarihi,
+    ilce: form.ilce,
+    mahalle: form.mahalle || null,
+    tr: form.trafoBolgeAdi || null,
+    lokasyon_id: form.trafoBolgeNo || null,
+    trafo_id: form.trafoId || null,
+    trafo_tipi: form.montajYeri || null,
+    sokulen_gucu: form.sokulen.guc || null,
+    sokulen_gerilim: form.sokulen.gerilim || null,
+    sokulen_markasi: form.sokulen.marka || null,
+    sokulen_seri_no: form.sokulen.seriNo || null,
+    sokulen_imal_yili: form.sokulen.imalYili || null,
+    sokulen_trafo_tipi: form.sokulen.tipi || null,
+    sokulen_tamir_yili: form.sokulen.tamirTarihi || null,
+    sokulen_tamir_firmasi: form.sokulen.tamirFirmasi || null,
+    takilan_gucu: form.takilan.guc || null,
+    takilan_gerilim: form.takilan.gerilim || null,
+    takilan_markasi: form.takilan.marka || null,
+    takilan_seri_no: form.takilan.seriNo || null,
+    takilan_imal_yili: form.takilan.imalYili || null,
+    takilan_trafo_tipi: form.takilan.tipi || null,
+    takilan_tamir_yili: form.takilan.tamirTarihi || null,
+    takilan_tamir_firmasi: form.takilan.tamirFirmasi || null,
+    degisim_nedeni: form.sistemDegisimNedeni,
+  };
+}
+
+function degisimFasliEtiketi(value: string) {
+  const anahtar = value.trim().toLocaleLowerCase("tr-TR").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+  return anahtar === "isletme" ? "İŞLETME" : anahtar === "yatirim" ? "YATIRIM" : "";
+}
+
 export default function TrafoDegisimRaporu({
-  supabase, kayitlar, userId, onBack, onCreated,
+  supabase, kayitlar, userId, onBack, onSaved,
 }: {
   supabase: any;
   kayitlar: TransformerRecord[];
   userId: string;
   onBack: () => void;
-  onCreated: (recordId: number) => Promise<void> | void;
+  onSaved: (recordId: number, created: boolean) => Promise<void> | void;
 }) {
   const [recordId, setRecordId] = useState("");
   const [form, setForm] = useState<ReportForm | null>(null);
+  const [kayitliForm, setKayitliForm] = useState<ReportForm | null>(null);
   const [yukleniyor, setYukleniyor] = useState(false);
   const [kaydediliyor, setKaydediliyor] = useState(false);
   const [mesaj, setMesaj] = useState("");
@@ -250,6 +287,7 @@ export default function TrafoDegisimRaporu({
 
   async function kayitSec(id: string) {
     setRecordId(id);
+    setKayitliForm(null);
     setMesaj("");
     setHata("");
     setKayitDurumu("");
@@ -285,9 +323,12 @@ export default function TrafoDegisimRaporu({
         .maybeSingle();
       if (error) throw error;
       if (data?.form_data && typeof data.form_data === "object") {
-        setForm(mergeForm(ilkForm, data.form_data as Partial<ReportForm>));
+        const kayitli = mergeForm(ilkForm, data.form_data as Partial<ReportForm>);
+        setForm(kayitli);
+        setKayitliForm(kayitli);
         setKayitDurumu(data.updated_at ? "Kayıtlı rapor yüklendi · " + new Date(data.updated_at).toLocaleString("tr-TR") : "Kayıtlı rapor yüklendi");
       } else {
+        setKayitliForm(ilkForm);
         setKayitDurumu("Yeni form · Trafo kaydından temel bilgiler getirildi");
       }
     } catch (e: any) {
@@ -353,20 +394,30 @@ export default function TrafoDegisimRaporu({
     setHata("");
     setMesaj("");
     try {
-      const payload = { form_data: form, updated_at: new Date().toISOString() };
+      const recordData = formaAitKayitAlanlari(form);
       if (kayit) {
-        const { data: existing, error: readError } = await supabase
-          .from("trafo_degisim_raporlari")
-          .select("record_id")
-          .eq("record_id", kayit.id)
-          .maybeSingle();
-        if (readError) throw readError;
-        const result = existing
-          ? await supabase.from("trafo_degisim_raporlari").update(payload).eq("record_id", existing.record_id)
-          : await supabase.from("trafo_degisim_raporlari").insert({ record_id: kayit.id, created_by: userId, ...payload });
-        if (result.error) throw result.error;
+        if (!kayitliForm) throw new Error("Kaydetmeden önce raporu yeniden açın.");
+        const onceki = formaAitKayitAlanlari(kayitliForm);
+        const edit = Object.fromEntries(
+          Object.entries(recordData).filter(([key, value]) => value !== onceki[key as keyof typeof onceki]),
+        );
+        if (Object.keys(edit).length) {
+          const normalized = normalizeTrafoRecord({
+            yil: kayit.yil, ay: kayit.ay, tarih: kayit.tarih, ilce: kayit.ilce,
+            degisim_nedeni: kayit.degisim_nedeni, trafo_id: kayit.trafo_id,
+            lokasyon_id: kayit.lokasyon_id, tr: kayit.tr, ...edit,
+          });
+          if (normalized.errors.length) throw new Error(normalized.errors.join(" "));
+          for (const key of Object.keys(edit)) edit[key] = normalized.value[key] as string | null;
+        }
+        const { error } = await supabase.rpc("trafo_update_from_report2026", {
+          target_record_id: kayit.id, record_changes: edit, report_data: form,
+        });
+        if (error) throw error;
+        setKayitliForm(form);
         setKayitDurumu("Son kaydetme: " + new Date().toLocaleString("tr-TR"));
-        setMesaj("Form mevcut trafo değişim kaydına kaydedildi.");
+        setMesaj("Form ve trafo değişim kaydı kaydedildi.");
+        await onSaved(kayit.id, false);
         return;
       }
 
@@ -378,38 +429,12 @@ export default function TrafoDegisimRaporu({
       if (!form.sistemDegisimNedeni) eksikler.push("Sistemdeki değişim sınıfı");
       if (eksikler.length) throw new Error("Yeni değişim için zorunlu alanlar: " + eksikler.join(", "));
 
-      const recordData = {
-        tarih: form.degisimTarihi,
-        ilce: form.ilce,
-        mahalle: form.mahalle || null,
-        tr: form.trafoBolgeAdi || null,
-        lokasyon_id: form.trafoBolgeNo || null,
-        trafo_id: form.trafoId || null,
-        trafo_tipi: form.montajYeri || null,
-        sokulen_gucu: form.sokulen.guc || null,
-        sokulen_gerilim: form.sokulen.gerilim || null,
-        sokulen_markasi: form.sokulen.marka || null,
-        sokulen_seri_no: form.sokulen.seriNo || null,
-        sokulen_imal_yili: form.sokulen.imalYili || null,
-        sokulen_trafo_tipi: form.sokulen.tipi || null,
-        sokulen_tamir_yili: form.sokulen.tamirTarihi || null,
-        sokulen_tamir_firmasi: form.sokulen.tamirFirmasi || null,
-        takilan_gucu: form.takilan.guc || null,
-        takilan_gerilim: form.takilan.gerilim || null,
-        takilan_markasi: form.takilan.marka || null,
-        takilan_seri_no: form.takilan.seriNo || null,
-        takilan_imal_yili: form.takilan.imalYili || null,
-        takilan_trafo_tipi: form.takilan.tipi || null,
-        takilan_tamir_yili: form.takilan.tamirTarihi || null,
-        takilan_tamir_firmasi: form.takilan.tamirFirmasi || null,
-        degisim_nedeni: form.sistemDegisimNedeni,
-        aciklama: [
+      const aciklama = [
           form.degisimNedenleri.length ? "Form değişim nedenleri: " + form.degisimNedenleri.join(", ") : "",
           form.digerNeden ? "Diğer neden: " + form.digerNeden : "",
           form.muhtemelNeden ? "Muhtemel arıza nedeni: " + form.muhtemelNeden : "",
-        ].filter(Boolean).join("\n") || null,
-      };
-      const { data: newRecordId, error: createError } = await supabase.rpc("trafo_create_from_report2026", { record_data: recordData, report_data: form });
+        ].filter(Boolean).join("\n") || null;
+      const { data: newRecordId, error: createError } = await supabase.rpc("trafo_create_from_report2026", { record_data: { ...recordData, aciklama }, report_data: form });
       if (createError) throw createError;
       const createdId = Number(newRecordId);
       if (!Number.isSafeInteger(createdId) || createdId <= 0) throw new Error("Yeni kayıt oluşturuldu ancak kayıt numarası alınamadı. Kayıtlar sayfasından kontrol edin.");
@@ -417,7 +442,7 @@ export default function TrafoDegisimRaporu({
       setTaslakDurumu("Taslak yeni kayda dönüştürüldü");
       setKayitDurumu("Yeni değişim #" + createdId + " oluşturuldu ve form kaydedildi.");
       setMesaj("Yeni trafo değişim kaydı ve raporu başarıyla oluşturuldu.");
-      await onCreated(createdId);
+      await onSaved(createdId, true);
     } catch (e: any) {
       setHata("Form kaydedilemedi: " + (e?.message || "Bilinmeyen hata"));
     } finally {
@@ -453,7 +478,7 @@ export default function TrafoDegisimRaporu({
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold text-slate-600">Form türü / bağlanacağı trafo kaydı</span>
-            <select value={recordId} onChange={e => void kayitSec(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-blue-500">
+            <select value={recordId} disabled={yukleniyor || kaydediliyor} onChange={e => void kayitSec(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-blue-500">
               <option value="__new__">➕ Yeni trafo değişimi hazırla (boş form)</option>
               {kayitlar.map(item => <option key={item.id} value={String(item.id)}>{(item.ilce || "İlçe yok") + " / " + (item.mahalle || "Mahalle yok") + " · " + (item.trafo_id || item.tr || ("Kayıt #" + item.id)) + " · " + (item.tarih || "Tarih yok")}</option>)}
             </select>
@@ -516,7 +541,7 @@ export default function TrafoDegisimRaporu({
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <Field label="Sökülen trafonun ömrü (yıl)" value={form.sokulenOmu} onChange={v => patch("sokulenOmu", v)}/>
-            <SelectField label="Değişim faslı" value={form.degisimFasli} onChange={v => patch("degisimFasli", v === "İŞLETME" ? "ISLETME" : v === "YATIRIM" ? "YATIRIM" : "")} options={["İŞLETME","YATIRIM"]}/>
+            <SelectField label="Değişim faslı" value={degisimFasliEtiketi(form.degisimFasli)} onChange={v => patch("degisimFasli", v)} options={["","İŞLETME","YATIRIM"]}/>
           </div>
           <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">Form notu: 30 yıl ve üzeri yaştaki trafoların değişimi yatırım faslı kapsamında değerlendirilmelidir.</p>
         </Section>
@@ -637,8 +662,6 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
   const cell = (v: unknown, span = 1, cls = "") => <td colSpan={span} className={cls}>{v === null || v === undefined ? "" : String(v)}</td>;
   const head = (v: string, span = 1) => <th colSpan={span}>{v}</th>;
   const reason = (name: string) => form.degisimNedenleri.some(x => x.toLocaleUpperCase("tr-TR").includes(name)) ? "✓" : "";
-  const fasliAnahtar = String(form.degisimFasli || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").toLocaleLowerCase("tr-TR");
-  const degisimFasli = fasliAnahtar === "isletme" ? "ISLETME" : fasliAnahtar === "yatirim" ? "YATIRIM" : "";
   const row = (n: number, children: ReactNode, cls = "") => <tr key={n} className={cls}>{children}</tr>;
   return <div className="trafo-report-print">
     <table className="tr-excel-template">
@@ -658,7 +681,7 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(13,<>{head("DEĞİŞEN TRAFO BİLGİLERİ:",3)}{head("Sökülen",1)}{head("Takılan",1)}{head("Sökülen Trafonun",3)}</>)}
         {row(14,<> {head("Markası",3)}{cell(form.sokulen.marka)}{cell(form.takilan.marka)}{head("Ömrü: "+value(form.sokulenOmu)+" yıl",3)}</>)}
         {row(15,<> {head("Seri No",3)}{cell(form.sokulen.seriNo)}{cell(form.takilan.seriNo)}{head("Değişim Faslı")}{cell("")}{cell("")}</>)}
-        {row(16,<> {head("İmal Yılı",3)}{cell(form.sokulen.imalYili)}{cell(form.takilan.imalYili)}{head("İŞLETME "+(degisimFasli==="ISLETME"?"✓":"")+"　 YATIRIM "+(degisimFasli==="YATIRIM"?"✓":"") ,3)}</>)}
+        {row(16,<> {head("İmal Yılı",3)}{cell(form.sokulen.imalYili)}{cell(form.takilan.imalYili)}{head(degisimFasliEtiketi(form.degisimFasli),3)}</>)}
         {row(17,<> {head("Gerilimi (OG/AG)",3)}{cell(form.sokulen.gerilim)}{cell(form.takilan.gerilim)}{head("Not: 30 yıl ve üzeri trafolar yatırım faslından değiştirilecektir.",3)}</>)}
         {row(18,<> {head("Gücü (KVA)",3)}{cell(form.sokulen.guc)}{cell(form.takilan.guc)}{cell("")}{cell("")}{cell("")}</>)}
         {row(19,<> {head("Bağlantı Grubu",3)}{cell(form.sokulen.baglantiGrubu)}{cell(form.takilan.baglantiGrubu)}{cell("")}{cell("")}{cell("")}</>)}
