@@ -637,7 +637,8 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
   const cell = (v: unknown, span = 1, cls = "") => <td colSpan={span} className={cls}>{v === null || v === undefined ? "" : String(v)}</td>;
   const head = (v: string, span = 1) => <th colSpan={span}>{v}</th>;
   const reason = (name: string) => form.degisimNedenleri.some(x => x.toLocaleUpperCase("tr-TR").includes(name)) ? "✓" : "";
-  const fasliAnahtar = String(form.degisimFasli || "").trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/ı/g, "i").toLocaleLowerCase("tr-TR");\n  const degisimFasli = fasliAnahtar === "isletme" ? "ISLETME" : fasliAnahtar === "yatirim" ? "YATIRIM" : "";
+  const fasliAnahtar = String(form.degisimFasli || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").toLocaleLowerCase("tr-TR");
+  const degisimFasli = fasliAnahtar === "isletme" ? "ISLETME" : fasliAnahtar === "yatirim" ? "YATIRIM" : "";
   const row = (n: number, children: ReactNode, cls = "") => <tr key={n} className={cls}>{children}</tr>;
   return <div className="trafo-report-print">
     <table className="tr-excel-template">
