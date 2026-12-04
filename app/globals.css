@@ -515,3 +515,28 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
  .tr-excel-template .tr-signature-row{height:5.3mm!important}
  .tr-excel-template .tr-signature-sign,.tr-excel-template .tr-signature-sign>td{height:10mm!important}
 }
+
+/* Match the workbook's separated signature panels, not a single 8-column grid. */
+.tr-excel-template .tr-signature-outer>td,
+.tr-excel-template .tr-signature-wrap{border:0!important;padding:1.2mm 0 0!important;vertical-align:top!important}
+.tr-excel-template .tr-signature-layout{display:grid!important;grid-template-columns:24% 34% 28%!important;column-gap:7%!important;align-items:start!important;width:100%!important}
+.tr-excel-template .tr-signature-block{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;margin:0!important;font:inherit!important;background:#fff!important}
+.tr-excel-template .tr-signature-block th,
+.tr-excel-template .tr-signature-block td{border:.55pt solid #333!important;padding:1.5px 3px!important;height:5.4mm!important;box-sizing:border-box!important;vertical-align:middle!important;white-space:normal!important;font-size:inherit!important;line-height:1.15!important}
+.tr-excel-template .tr-signature-block th{font-weight:700!important;text-align:center!important}
+.tr-excel-template .tr-signature-block td{font-weight:400!important;text-align:left!important}
+.tr-excel-template .tr-signature-author tr:first-child th,
+.tr-excel-template .tr-signature-control tr:first-child th,
+.tr-excel-template .tr-signature-approval tr:first-child th{height:5.8mm!important}
+.tr-excel-template .tr-signature-author tr:last-child td,
+.tr-excel-template .tr-signature-control tr:last-child td,
+.tr-excel-template .tr-signature-approval tr:last-child th{height:10mm!important}
+.tr-excel-template .tr-signature-note{font-size:6.5px!important;vertical-align:top!important;text-align:left!important}
+@media print{
+ .tr-excel-template .tr-signature-layout{grid-template-columns:24% 34% 28%!important;column-gap:7%!important}
+ .tr-excel-template .tr-signature-block th,
+ .tr-excel-template .tr-signature-block td{height:5.4mm!important;padding:1.5px 3px!important}
+ .tr-excel-template .tr-signature-author tr:last-child td,
+ .tr-excel-template .tr-signature-control tr:last-child td,
+ .tr-excel-template .tr-signature-approval tr:last-child th{height:10mm!important}
+}
