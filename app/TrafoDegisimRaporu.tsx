@@ -622,8 +622,10 @@ function TransformerEditor({ title, tone, value: data, onChange }: { title: stri
       {fields.map(field => {
         const opts: Partial<Record<keyof TransformerInfo, string[]>> = {
           marka: TRAFO_MARKALARI, imalYili: YILLAR, gerilim: GERILIMLER, guc: GÜÇLER,
-          baglantiGrubu: BAĞLANTI_GRUPLARI, kisaDevreGerilimi: UK_DEGERLERI,
-          tipi: TRAFO_TIPLERI, tamirFirmasi: TAMIR_FIRMALARI, tamirTarihi: YILLAR,
+          baglantiGrubu: BAĞLANTI_GRUPLARI,
+          // Kullanıcı bu alanları listeden seçmek yerine serbestçe elle girmeli.
+          kisaDevreGerilimi: [], tipi: TRAFO_TIPLERI,
+          tamirFirmasi: [], tamirTarihi: [],
         };
         return <ComboField key={field.key} label={field.label} value={data[field.key]} onChange={v => onChange(field.key, v)} options={opts[field.key] || []}/>;
       })}
