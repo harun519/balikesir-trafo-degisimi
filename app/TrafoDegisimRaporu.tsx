@@ -516,7 +516,7 @@ export default function TrafoDegisimRaporu({
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <Field label="Sökülen trafonun ömrü (yıl)" value={form.sokulenOmu} onChange={v => patch("sokulenOmu", v)}/>
-            <SelectField label="Değişim faslı" value={form.degisimFasli} onChange={v => patch("degisimFasli", v)} options={["İŞLETME","YATIRIM"]}/>
+            <SelectField label="Değişim faslı" value={form.degisimFasli} onChange={v => patch("degisimFasli", v === "İŞLETME" ? "ISLETME" : v === "YATIRIM" ? "YATIRIM" : "")} options={["İŞLETME","YATIRIM"]}/>
           </div>
           <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">Form notu: 30 yıl ve üzeri yaştaki trafoların değişimi yatırım faslı kapsamında değerlendirilmelidir.</p>
         </Section>
@@ -637,7 +637,7 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
   const cell = (v: unknown, span = 1, cls = "") => <td colSpan={span} className={cls}>{v === null || v === undefined ? "" : String(v)}</td>;
   const head = (v: string, span = 1) => <th colSpan={span}>{v}</th>;
   const reason = (name: string) => form.degisimNedenleri.some(x => x.toLocaleUpperCase("tr-TR").includes(name)) ? "✓" : "";
-  const degisimFasli = String(form.degisimFasli || "").trim().toLocaleUpperCase("tr-TR");
+  const fasliAnahtar = String(form.degisimFasli || "").trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/ı/g, "i").toLocaleLowerCase("tr-TR");\n  const degisimFasli = fasliAnahtar === "isletme" ? "ISLETME" : fasliAnahtar === "yatirim" ? "YATIRIM" : "";
   const row = (n: number, children: ReactNode, cls = "") => <tr key={n} className={cls}>{children}</tr>;
   return <div className="trafo-report-print">
     <table className="tr-excel-template">
