@@ -660,7 +660,7 @@ function TransformerEditor({ title, tone, value: data, onChange }: { title: stri
 
 function PrintableReport({ record, form }: { record: TransformerRecord | null; form: ReportForm }) {
   const cell = (v: unknown, span = 1, cls = "") => <td colSpan={span} className={cls}>{v === null || v === undefined ? "" : String(v)}</td>;
-  const head = (v: string, span = 1) => <th colSpan={span}>{v}</th>;
+  const head = (v: ReactNode, span = 1) => <th colSpan={span}>{v}</th>;
   const reason = (name: string) => form.degisimNedenleri.some(x => x.toLocaleUpperCase("tr-TR").includes(name))
     ? <span className="tr-reason-check" aria-label="Seçili">✓</span>
     : <span className="tr-reason-empty"/>;
