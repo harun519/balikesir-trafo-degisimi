@@ -1660,7 +1660,7 @@ const filtrelenmisKayitlar=useMemo(()=>{
             </Panel>
           </div>}
 
-          {sayfa==="raporlar"&&duzenleyebilir&&session&&<TrafoDegisimRaporu supabase={supabase} kayitlar={kayitlar} userId={session.user.id} onBack={()=>sayfayaGit("kayitlar")}/>}
+          {sayfa==="raporlar"&&duzenleyebilir&&session&&<TrafoDegisimRaporu supabase={supabase} kayitlar={kayitlar} userId={session.user.id} onBack={()=>sayfayaGit("kayitlar")} onCreated={async(recordId)=>{await kayitlariGetir();setBasariMesaji("Yeni trafo değişim kaydı oluşturuldu. Kayıt No: "+recordId);sayfayaGit("kayitlar");}}/>}
 
           {sayfa==="veri-kalite"&&<section className="dataQualityPage">
             <div className="dataQualityHeader mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><div className="text-[10px] font-black uppercase tracking-[.16em] text-amber-500">Kontrol Merkezi</div><h1 className="mt-1 text-2xl font-black text-slate-900">Veri Kalitesi</h1><p className="mt-1 text-sm text-slate-500">Sorunlu kayıt ve bulguları kayıt silmeden tespit edin.</p></div><button type="button" onClick={()=>sayfayaGit("kayitlar")} className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600">Trafo Kayıtlarına Git →</button></div>
