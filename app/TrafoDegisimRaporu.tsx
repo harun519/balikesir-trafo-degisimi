@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { HTMLInputTypeAttribute, ReactNode } from "react";
 
 type TransformerRecord = {
@@ -113,6 +113,16 @@ const POST_ROWS = [
   { key: "binaTopraklama", label: "Trafo Binası ise Bina Topraklaması ve Direnci", unit: "Var-Ohm / Topraklama Yok" },
   { key: "yagSeviye", label: "Trafonun Yağ Seviye Durumu", unit: "Eksik / Normal" },
 ] as const;
+
+function postComboOptions(key: string): string[] {
+  if (["zatiKoruma","ogKoruma"].includes(key)) return ["","VAR","YOK"];
+  if (key === "ogKorumaTipi") return ["","SİGORTALI AYIRICI","SİGORTALI YÜK AYIRICI","KESİCİ"];
+  if (key === "bushing") return ["","YOK","VAR-AYARSIZ","VAR-AYARLI"];
+  if (key === "ogParafudr") return ["","VAR","YOK","1 ADET EKSİK","2 ADET EKSİK","3 ADET EKSİK"];
+  if (["korumaTopraklama","isletmeTopraklama","parafudrTopraklama","binaTopraklama"].includes(key)) return ["","TOPRAKLAMA YOK","VAR"];
+  if (key === "yagSeviye") return ["","NORMAL","EKSİK"];
+  return [];
+}
 
 const EMPTY_TRANSFORMER: TransformerInfo = {
   marka: "", seriNo: "", imalYili: "", gerilim: "", guc: "", baglantiGrubu: "",
@@ -426,8 +436,8 @@ export default function TrafoDegisimRaporu({
 
         <Section title="2 · Trafo değişim / montaj yeri" subtitle="İl, ilçe, mahalle ve trafo konum bilgileri">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Field label="İl" value={form.il} onChange={v => patch("il", v)}/>
-            <Field label="İlçesi" value={form.ilce} onChange={v => patch("ilce", v)}/>
+            <ComboField label="İl" value={form.il} onChange={v => patch("il", v)} options={["BALIKESİR"]}/>
+            <ComboField label="İlçesi" value={form.ilce} onChange={v => patch("ilce", v)} options={["BALYA","İVRİNDİ","SAVAŞTEPE","SINDIRGI","BİGADİÇ","DURSUNBEY","KEPSUT","SUSURLUK","ALTIEYLÜL","KARESİ"]}/>
             <Field label="Beldesi" value={form.belde} onChange={v => patch("belde", v)}/>
             <Field label="Mahallesi" value={form.mahalle} onChange={v => patch("mahalle", v)}/>
             <Field label="Köyü" value={form.koy} onChange={v => patch("koy", v)}/>
@@ -478,7 +488,7 @@ export default function TrafoDegisimRaporu({
               <tbody>
                 {POST_ROWS.map((row, index) => <tr key={row.key} className={index % 2 ? "bg-slate-50" : "bg-white"}>
                   <th className="border-b border-slate-100 p-3 align-top font-semibold text-slate-700">{row.label}{row.unit && <span className="mt-1 block text-[10px] font-normal text-slate-400">{row.unit}</span>}</th>
-                  {(["sokulen","takilan","aciklama"] as const).map(col => <td key={col} className="border-b border-slate-100 p-2 align-top"><input value={form.posta[row.key]?.[col] || ""} onChange={e => patchPost(row.key, col, e.target.value)} aria-label={row.label + " " + col} className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-blue-500"/></td>)}
+                  {(["sokulen","takilan","aciklama"] as const).map(col => <td key={col} className="border-b border-slate-100 p-2 align-top">{col === "aciklama" ? <input value={form.posta[row.key]?.[col] || ""} onChange={e => patchPost(row.key, col, e.target.value)} aria-label={row.label + " " + col} className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-blue-500"/> : <ComboField label={row.label + " " + col} value={form.posta[row.key]?.[col] || ""} onChange={v => patchPost(row.key, col, v)} options={postComboOptions(row.key)} type={postComboOptions(row.key).length ? "text" : "number"}/>}</td>)}
                 </tr>)}
               </tbody>
             </table>
@@ -534,8 +544,20 @@ function Field({ label, value: current, onChange, type = "text" }: { label: stri
   return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span><input type={type} value={current} onChange={e => onChange(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"/></label>;
 }
 
+const TRAFO_MARKALARI = ["ABB","AEG-ETİ","ALSTOM","ANKARA","AREVA","ASTOR","ATLAS","AZP","BESE","BEST","BETA","BEZ","DTS","ELEKTROMEKANİK","ELEKTROSAN","ELKİMA","ELTAŞ","EREN","ESAŞ","ESİTAŞ","ETİKETSİZ","ETİTAŞ","KAPLAN","MAKSAN","MEKSAN","MMS AŞ","ÖZÇELİK","ÖZGÜNEY","ÖZTRAFO","SEM","SÖNMEZ","STS","TİMSAN","TRAFOSAN","TRANSTEK","TEK TRAFO","MERLİNGERİN","DELFİN","NİLKAR","ELKT.MECANİCA","EFACEC","EKOS ELECTRİC","EUROPOWER"];
+const YILLAR = ["", ...Array.from({length: 77}, (_,i)=>String(1950+i)), "2027","2028","2029","2030"];
+const GÜÇLER = ["","10","16","25","40","50","63","80","100","125","160","200","250","315","400","500","630","800","1000","1250","1600","2000","2500","3150","4000","5000","6300","10000"];
+const GERILIMLER = ["","6,3 / 0,4","10 / 0,4","15,8 / 0,4","31,5 / 0,4","34,5 / 0,4","34,5 / 6,3"];
+const BAĞLANTI_GRUPLARI = ["","DYN-11","YZN-11","YNd-11","Yd-11","Dd-0","Yy-0","Dyn-5","Yzn-5"];
+const UK_DEGERLERI = ["","4","4,44","4,5","4,49","5","6","6,5","7"];
+const TRAFO_TIPLERI = ["","GEN. DEPOLU","GEN.DEPOLU","HERMETİK","KURU TİP","DÖKME REÇİNELİ"];
+const TAMIR_FIRMALARI = ["","SEM","ETİTAŞ","MAKSAN","ASTOR","BEST","ELTAŞ","ÖZTRAFO","DİĞER"];
+function ComboField({ label, value: current, onChange, options, type = "text" }: { label: string; value: string; onChange: (value: string) => void; options: string[]; type?: string }) {
+  const id = useId();
+  return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span><input type={type} list={id} value={current} onChange={e => onChange(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"/><datalist id={id}>{Array.from(new Set(options)).map(option => <option key={option} value={option}/>)}</datalist></label>;
+}
 function SelectField({ label, value: current, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: string[] }) {
-  return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span><select value={current} onChange={e => onChange(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500">{options.map(option => <option key={option} value={option}>{option}</option>)}</select></label>;
+  return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span><select value={current} onChange={e => onChange(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500">{options.map(option => <option key={option} value={option}>{option || "Seçiniz…"}</option>)}</select></label>;
 }
 
 function TextArea({ label, value: current, onChange, rows = 2 }: { label: string; value: string; onChange: (value: string) => void; rows?: number }) {
@@ -554,69 +576,81 @@ function TransformerEditor({ title, tone, value: data, onChange }: { title: stri
   return <div className="rounded-2xl border border-slate-200 p-4">
     <div className={"mb-3 rounded-xl border px-3 py-2 text-xs font-black uppercase tracking-wide " + accent}>{title}</div>
     <div className="grid gap-3 sm:grid-cols-2">
-      {fields.map(field => field.key === "tipi" ? <SelectField key={field.key} label={field.label} value={data[field.key]} onChange={v => onChange(field.key, v)} options={["", "GEN.DEPOLU", "HERMETİK", "KURU TİP", "DÖKME REÇİNELİ"]}/> : <Field key={field.key} label={field.label} type={field.type || "text"} value={data[field.key]} onChange={v => onChange(field.key, v)}/>)}
+      {fields.map(field => {
+        const opts: Partial<Record<keyof TransformerInfo, string[]>> = {
+          marka: TRAFO_MARKALARI, imalYili: YILLAR, gerilim: GERILIMLER, guc: GÜÇLER,
+          baglantiGrubu: BAĞLANTI_GRUPLARI, kisaDevreGerilimi: UK_DEGERLERI,
+          tipi: TRAFO_TIPLERI, tamirFirmasi: TAMIR_FIRMALARI, tamirTarihi: YILLAR,
+        };
+        return <ComboField key={field.key} label={field.label} value={data[field.key]} onChange={v => onChange(field.key, v)} options={opts[field.key] || []}/>;
+      })}
     </div>
   </div>;
 }
 
 function PrintableReport({ record, form }: { record: TransformerRecord | null; form: ReportForm }) {
-  const cell = (v: unknown) => <td>{value(v)}</td>;
-  const transformerRows: { label: string; key: keyof TransformerInfo }[] = [
-    { label: "Markası", key: "marka" }, { label: "Seri No", key: "seriNo" },
-    { label: "İmal Yılı", key: "imalYili" }, { label: "Gerilimi (OG / AG)", key: "gerilim" },
-    { label: "Gücü (kVA)", key: "guc" }, { label: "Bağlantı Grubu", key: "baglantiGrubu" },
-    { label: "Kısa Devre Gerilimi (%Uk)", key: "kisaDevreGerilimi" }, { label: "Tipi", key: "tipi" },
-    { label: "Tamir Firması", key: "tamirFirmasi" }, { label: "Tamir Tarihi", key: "tamirTarihi" },
-  ];
+  const cell = (v: unknown, span = 1, cls = "") => <td colSpan={span} className={cls}>{v === null || v === undefined ? "" : String(v)}</td>;
+  const head = (v: string, span = 1) => <th colSpan={span}>{v}</th>;
+  const reason = (name: string) => form.degisimNedenleri.some(x => x.toLocaleUpperCase("tr-TR").includes(name)) ? "✓" : "";
+  const row = (n: number, children: ReactNode, cls = "") => <tr key={n} className={cls}>{children}</tr>;
   return <div className="trafo-report-print">
-    <header className="tr-print-header">
-      <div><b>ULUDAĞ ELEKTRİK DAĞITIM A.Ş.</b><span>SAHA TEKNİK RAPORU</span></div>
-      <h1>OG / AG TRAFO DEĞİŞİM / MONTAJ RAPORU</h1>
-      <div className="tr-print-meta"><span>Rapor Tarihi: {formatDate(form.raporTarihi)}</span><span>Rapor No: {value(form.raporNo)}</span><span>Kayıt No: {value(record?.sira_no || record?.id || "Yeni değişim")}</span></div>
-    </header>
-
-    <table className="tr-print-table">
+    <table className="tr-excel-template">
+      <colgroup>{[15.7,18.3,15.7,17.1,18.1,19,19,15.7].map((w,i)=><col key={i} style={{width:(w/138.69*100)+"%"}}/>)}</colgroup>
       <tbody>
-        <tr><th colSpan={4}>İŞLETME BİLGİLERİ</th></tr>
-        <tr><th>İşletme Müdürlüğü</th>{cell(form.isletmeMudurlugu)}<th>İşletme Şefliği</th>{cell(form.isletmeSefligi)}</tr>
-        <tr><th colSpan={4}>TRAFO DEĞİŞİM / MONTAJ YERİ</th></tr>
-        <tr><th>İl</th>{cell(form.il)}<th>İlçesi</th>{cell(form.ilce)}</tr>
-        <tr><th>Beldesi</th>{cell(form.belde)}<th>Mahallesi</th>{cell(form.mahalle)}</tr>
-        <tr><th>Köyü</th>{cell(form.koy)}<th>Trafo Bölge Adı</th>{cell(form.trafoBolgeAdi)}</tr>
-        <tr><th>Trafo Bölge No</th>{cell(form.trafoBolgeNo)}<th>Trafo ID</th>{cell(form.trafoId)}</tr>
-        <tr><th>Montaj Yeri</th>{cell(form.montajYeri)}<th>Değişim Tarihi</th>{cell(formatDate(form.degisimTarihi))}</tr>
-        <tr><th>Sistem Değişim Sınıfı</th><td colSpan={3}>{value(form.sistemDegisimNedeni)}</td></tr>
-        <tr><th>TRAFO DEĞİŞİM NEDENİ</th><td colSpan={3}>{form.degisimNedenleri.length ? form.degisimNedenleri.join(" · ") : "—"}{form.digerNeden ? " / " + form.digerNeden : ""}</td></tr>
-        <tr><th>Arıza / Kesinti Tarihi</th><td>{formatDate(form.arizaTarihi)} {value(form.arizaSaati)}</td><th>Enerji Verme Tarihi</th><td>{formatDate(form.enerjiVermeTarihi)} {value(form.enerjiVermeSaati)}</td></tr>
-        <tr><th colSpan={4}>DEĞİŞEN TRAFO BİLGİLERİ</th></tr>
-        <tr><th>Bilgi</th><th>Sökülen Trafo</th><th>Takılan Trafo</th><th>Not</th></tr>
-        {transformerRows.map(row => <tr key={row.key}><th>{row.label}</th>{cell(form.sokulen[row.key])}{cell(form.takilan[row.key])}<td>—</td></tr>)}
-        <tr><th>Sökülen Trafonun Ömrü</th>{cell(form.sokulenOmu)}<th>Değişim Faslı</th>{cell(form.degisimFasli)}</tr>
-        <tr><th colSpan={4}>TRAFO POSTASININ MEVCUT DURUMU</th></tr>
-        <tr><th>Kontrol Kalemi</th><th>Sökülen</th><th>Takılan</th><th>Açıklama</th></tr>
-        {POST_ROWS.map(row => <tr key={row.key}><th>{row.label}{row.unit ? " (" + row.unit + ")" : ""}</th>{cell(form.posta[row.key]?.sokulen)}{cell(form.posta[row.key]?.takilan)}{cell(form.posta[row.key]?.aciklama)}</tr>)}
-        <tr><th colSpan={4}>DEĞİŞEN TRAFONUN / YERİNİN DURUMU VE MUHTEMEL YANMA / ARIZALANMA NEDENİ</th></tr>
-        <tr><th>Enerjiyi aldığı TEİAŞ TM adı</th><td colSpan={3}>{value(form.teiasTm)}</td></tr>
-        <tr><th>TM Fider Adı</th><td colSpan={3}>{value(form.teiasFider)}</td></tr>
-        <tr><th>Yükselti / Rakım (m)</th>{cell(form.rakim)}<th>Hava durumu / tahmini sıcaklık</th>{cell(form.havaDurumu)}</tr>
-        <tr><th>Arızada maruz kaldığı dış etkiler</th><td colSpan={3}>{value(form.disEtkiler)}</td></tr>
-        <tr><th>Hasarlı trafodaki görünür hasarlar / kusurlar</th><td colSpan={3}>{value(form.gorunurHasar)}</td></tr>
-        <tr><th>Muhtemel arızalanma nedeni</th><td colSpan={3}>{value(form.muhtemelNeden)}</td></tr>
+        {row(1,<th colSpan={8} className="tr-title">OG / AG TRAFO DEĞİŞİM /MONTAJ RAPORU</th>)}
+        {row(2,<>{head("ULUDAĞ ELEKTRİK DAĞITIM A.Ş.",3)}{cell("")}{cell("Rapor Tarihi ve No.su "+formatDate(form.raporTarihi)+" / "+value(form.raporNo),4)}</>)}
+        {row(3,<>{head("İşletme Müdürlüğü",2)}{cell(form.isletmeMudurlugu || "BALIKESİR",6)}</>)}
+        {row(4,<>{head("İşletme Şefliği",2)}{cell(form.isletmeSefligi || form.ilce,6)}</>)}
+        {row(5,<th colSpan={3} className="tr-section">TRAFO DEĞİŞİM /MONTAJ YERİ:</th>)}
+        {row(6,<>{"İli,İlçesi,Beldesi,Mahallesi,Köyü,Trafo Bölge Adı,Trafo Bölge No,Montaj yeri (Bina/Direk)".split(",").map((x,i)=>head(x))}</>, "tr-colheads")}
+        {row(7,<> {cell(form.il)}{cell(form.ilce)}{cell(form.belde)}{cell(form.mahalle)}{cell(form.koy)}{cell(form.trafoBolgeAdi)}{cell(form.trafoBolgeNo)}{cell(form.montajYeri)}</>)}
+        {row(8,<th colSpan={8} className="tr-section">TRAFO DEĞİŞİM NEDENİ: {form.degisimNedenleri.join(" · ") || value(form.digerNeden)}</th>)}
+        {row(9,<> {head("Yanık: "+reason("YANIK"))}{head("Kısmi Arızalı: "+reason("KISMİ"))}{head("Arıza Riski/İhtimali: "+reason("RİSK"))}{cell("")}{head("Güç Değişimi: "+reason("GÜÇ"))}{head("Yeni Montaj: "+reason("YENİ"))}{head("Diğer: "+(form.digerNeden?"✓":"")+"",2)}</>)}
+        {row(10,<> {head("Arıza/Kesinti Tarihi: Saati:",2)}{cell(formatDate(form.arizaTarihi),2)}{head("Enerji Verme Tarihi: Saati:",2)}{cell(formatDate(form.enerjiVermeTarihi),2)}</>)}
+        {row(11,<> {cell("",2)}{cell(form.arizaSaati,2)}{cell("",2)}{cell(form.enerjiVermeSaati,2)}</>)}
+        {row(11,<>{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
+        {row(12,<>{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
+        {row(13,<>{head("DEĞİŞEN TRAFO BİLGİLERİ:",3)}{head("Sökülen",1)}{head("Takılan",1)}{head("Sökülen Trafonun",3)}</>)}
+        {row(14,<> {head("Markası",3)}{cell(form.sokulen.marka)}{cell(form.takilan.marka)}{head("Ömrü: "+value(form.sokulenOmu)+" yıl",3)}</>)}
+        {row(15,<> {head("Seri No",3)}{cell(form.sokulen.seriNo)}{cell(form.takilan.seriNo)}{head("Değişim Faslı")}{cell("")}{cell("")}</>)}
+        {row(16,<> {head("İmal Yılı",3)}{cell(form.sokulen.imalYili)}{cell(form.takilan.imalYili)}{head("İŞLETME "+(form.degisimFasli==="İŞLETME"?"✓":"")+"　 YATIRIM "+(form.degisimFasli==="YATIRIM"?"✓":"") ,3)}</>)}
+        {row(17,<> {head("Gerilimi (OG/AG)",3)}{cell(form.sokulen.gerilim)}{cell(form.takilan.gerilim)}{head("Not: 30 yıl ve üzeri trafolar yatırım faslından değiştirilecektir.",3)}</>)}
+        {row(18,<> {head("Gücü (KVA)",3)}{cell(form.sokulen.guc)}{cell(form.takilan.guc)}{cell("")}{cell("")}{cell("")}</>)}
+        {row(19,<> {head("Bağlantı Grubu",3)}{cell(form.sokulen.baglantiGrubu)}{cell(form.takilan.baglantiGrubu)}{cell("")}{cell("")}{cell("")}</>)}
+        {row(20,<> {head("Kısa Devre Gerilimi (%Uk)",3)}{cell(form.sokulen.kisaDevreGerilimi)}{cell(form.takilan.kisaDevreGerilimi)}{cell("")}{cell("")}{cell("")}</>)}
+        {row(21,<> {head("Tipi (Gen.Dep/Hermetik/Kuru Tip)",3)}{cell(form.sokulen.tipi)}{cell(form.takilan.tipi)}{cell("")}{cell("")}{cell("")}</>)}
+        {row(22,<> {head("Tamir Görmüş ise ;Firma Adı",3)}{cell(form.sokulen.tamirFirmasi)}{cell(form.takilan.tamirFirmasi)}{cell("")}{cell("")}{cell("")}</>)}
+        {row(23,<> {head("Tamir Tarihi",3)}{cell(form.sokulen.tamirTarihi)}{cell(form.takilan.tamirTarihi)}{cell("")}{cell("")}{cell("")}</>)}
+        {row(24,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
+        {row(25,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
+        {row(26,<> {head("TRAFO POSTASININ MEVCUT DURUMU:",5)}{head("Sökülen")}{head("Takılan")}{head("Açıklama")}</>, "tr-section")}
+        {row(27,<> {head("AG Dağıtım Panosu Gücü (KVA)",5)}{cell(form.posta.agPanoGucu?.sokulen || form.sokulen.guc)}{cell(form.posta.agPanoGucu?.takilan || form.takilan.guc)}{cell(form.posta.agPanoGucu?.aciklama)}</>)}
+        {row(28,<> {head("Trafo AG (Sekonder) Nominal Akımı (A)",5)}{cell(form.posta.sekonderAkimi?.sokulen)}{cell(form.posta.sekonderAkimi?.takilan)}{cell(form.posta.sekonderAkimi?.aciklama)}</>)}
+        {row(29,<> {head("Pano Giriş Term.Many.Oto. Şalter Nominal Akımı (A)",5)}{cell(form.posta.panoSalterAkimi?.sokulen)}{cell(form.posta.panoSalterAkimi?.takilan)}{cell(form.posta.panoSalterAkimi?.aciklama)}</>)}
+        {row(30,<> {head("Pano Giriş AG (R,S,T) Faz Akımları",3)}{head("Puant Akımları (A)",2)}{cell(form.posta.puantAkimi?.sokulen)}{cell(form.posta.puantAkimi?.takilan)}{cell(form.posta.puantAkimi?.aciklama)}</>)}
+        {row(31,<> {cell("",3)}{head("Ölçüm Tarihi ve Saati",2)}{cell(form.posta.olcumTarihSaat?.sokulen)}{cell(form.posta.olcumTarihSaat?.takilan)}{cell(form.posta.olcumTarihSaat?.aciklama)}</>)}
+        {row(32,<> {head("Trafo Zati Koruması (500 KVA ve üstü trafolarda) (Var/Yok)",5)}{cell(form.posta.zatiKoruma?.sokulen)}{cell(form.posta.zatiKoruma?.takilan)}{cell(form.posta.zatiKoruma?.aciklama)}</>)}
+        {row(33,<> {head("Trafo OG Koruma (Var/Yok) (Var;Sig.Ayırıcı/Sig.Yük Ayr/kesici)",5)}{cell([form.posta.ogKoruma?.sokulen,form.posta.ogKorumaTipi?.sokulen].filter(Boolean).join(" / "))}{cell([form.posta.ogKoruma?.takilan,form.posta.ogKorumaTipi?.takilan].filter(Boolean).join(" / "))}{cell(form.posta.ogKoruma?.aciklama || form.posta.ogKorumaTipi?.aciklama)}</>)}
+        {row(34,<> {head("Trafo Buşing Ark Ekolatörleri ve Aralıklar (Yok/Var-Ayarsız/Var-Ayarlı)",5)}{cell(form.posta.bushing?.sokulen)}{cell(form.posta.bushing?.takilan)}{cell(form.posta.bushing?.aciklama)}</>)}
+        {row(35,<> {head("OG Parafudr (Var/Yok/….adedi Eksik)",5)}{cell(form.posta.ogParafudr?.sokulen)}{cell(form.posta.ogParafudr?.takilan)}{cell(form.posta.ogParafudr?.aciklama)}</>)}
+        {row(36,<> {head("Trafo ve AG Pano Kor.Topraklaması ve Direnci (Var-Ohm/Topr.Yok)",5)}{cell(form.posta.korumaTopraklama?.sokulen)}{cell(form.posta.korumaTopraklama?.takilan)}{cell(form.posta.korumaTopraklama?.aciklama)}</>)}
+        {row(37,<> {head("Trafo İşletme Topraklaması ve Direnci (Var-Ohm/Topr.Yok)",5)}{cell(form.posta.isletmeTopraklama?.sokulen)}{cell(form.posta.isletmeTopraklama?.takilan)}{cell(form.posta.isletmeTopraklama?.aciklama)}</>)}
+        {row(38,<> {head("Parafudr Topraklaması ve Direnci (Var-Ohm/Topr.Yok)",5)}{cell(form.posta.parafudrTopraklama?.sokulen)}{cell(form.posta.parafudrTopraklama?.takilan)}{cell(form.posta.parafudrTopraklama?.aciklama)}</>)}
+        {row(39,<> {head("Trafo Binası ise,Bina Topraklaması ve Direnci (Var-Ohm/Topr.Yok)",5)}{cell(form.posta.binaTopraklama?.sokulen)}{cell(form.posta.binaTopraklama?.takilan)}{cell(form.posta.binaTopraklama?.aciklama)}</>)}
+        {row(40,<> {head("Trafonun Yağ Seviye Durumu (Eksik/Normal)",5)}{cell(form.posta.yagSeviye?.sokulen)}{cell(form.posta.yagSeviye?.takilan)}{cell(form.posta.yagSeviye?.aciklama)}</>)}
+        {row(41,<th colSpan={8} className="tr-section">DEĞİŞEN Trafonun /Yerinin DURUMU ve MUHTEMEL YANMA /ARIZALANMA NEDENİ:</th>)}
+        {row(42,<> {head("Trafonun Enerji Aldığı TEİAŞ TM Adı/TM Fider Adı",4)}{cell([form.teiasTm,form.teiasFider].filter(Boolean).join(" - "),4)}</>)}
+        {row(43,<> {head("Trafonun Yerinin Yükseltisi /Rakımı (m)",4)}{cell(form.rakim,4)}</>)}
+        {row(44,<> {head("Arıza Esnasındaki Hava Durumu ve Tahmini Sıcaklığı",4)}{cell(form.havaDurumu,4)}</>)}
+        {row(45,<> {head("Trafonun Arızada Maruz Kaldığı Başka Dış Etkiler (Varsa)",4)}{cell(form.disEtkiler,4)}</>)}
+        {row(46,<> {head("Sökülen Hasarlı Trafodaki görünür hasarlar/kusurlar",4)}{cell(form.gorunurHasar,4)}</>)}
+        {row(47,<> {head("Muhtemel Arızalanma Nedeni",4)}{cell(form.muhtemelNeden,4)}</>)}
+        {row(48,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
+        {row(49,<> {cell("")}{head("Tanzim Eden",2)}{head("Kontrol Eden",2)}{cell("")}{head("Onaylayan",2)}</>)}
+        {row(50,<> {head("Tarih")}{cell(form.tanzimTarihi,2)}{cell(form.kontrolTarihi,2)}{cell(form.onayTarihi,2)}{cell(form.onayNotu)}</>)}
+        {row(51,<> {head("Adı Soyadı")}{cell(form.tanzimEden,2)}{cell(form.kontrolEden,2)}{cell(form.onaylayan,2)}{cell(form.onayNotu)}</>)}
+        {row(52,<> {head("İmzası")}{cell("________________",2)}{cell("________________",2)}{cell("________________",2)}{cell(form.onayNotu)}</>)}
       </tbody>
     </table>
-
-    <table className="tr-print-table tr-signatures">
-      <tbody>
-        <tr><th colSpan={4}>TANZİM · KONTROL · ONAY</th></tr>
-        <tr><th>TANZİM EDEN</th><th>KONTROL EDEN</th><th>ONAYLAYAN</th><th>ONAY NOTU</th></tr>
-        <tr>
-          <td>Tarih: {formatDate(form.tanzimTarihi)}<br/>Ad Soyad: {value(form.tanzimEden)}<br/>Unvan: {value(form.tanzimUnvan)}<br/>İmza: __________________</td>
-          <td>Tarih: {formatDate(form.kontrolTarihi)}<br/>Ad Soyad: {value(form.kontrolEden)}<br/>Unvan: {value(form.kontrolUnvan)}<br/>İmza: __________________</td>
-          <td>Tarih: {formatDate(form.onayTarihi)}<br/>Ad Soyad: {value(form.onaylayan)}<br/>Unvan: {value(form.onayUnvan)}<br/>İmza: __________________</td>
-          <td>{value(form.onayNotu)}</td>
-        </tr>
-      </tbody>
-    </table>
-    <footer className="tr-print-footer">Balıkesir Trafo Değişim Sistemi · Uygulama kaydı: {value(record?.id || "Henüz oluşturulmadı")} · Çıktı tarihi: {new Date().toLocaleDateString("tr-TR")}</footer>
   </div>;
 }
