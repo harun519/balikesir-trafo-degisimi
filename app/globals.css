@@ -558,3 +558,20 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
  .tr-excel-template .tr-signature-excel .tr-signature-sign th,
  .tr-excel-template .tr-signature-excel .tr-signature-sign td{height:13mm!important}
 }
+
+/* Improve signature borders and change reason marks in print. */
+.tr-excel-template .tr-reason-option{display:inline-flex!important;align-items:center!important;gap:3px!important;white-space:nowrap!important}
+.tr-excel-template .tr-reason-check{display:inline-block!important;color:#000!important;font-family:Arial,Helvetica,sans-serif!important;font-size:12px!important;font-weight:900!important;line-height:1!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+.tr-excel-template .tr-reason-empty{display:inline-block!important;width:9px!important;height:9px!important;border:1px solid #333!important;vertical-align:middle!important;box-sizing:border-box!important}
+.tr-excel-template .tr-signature-outer>td{border:0!important;padding:1mm 0 0!important}
+.tr-excel-template .tr-signature-wrap{width:100%!important;border:0!important;padding:0!important;vertical-align:top!important}
+.tr-excel-template .tr-signature-excel{width:100%!important;margin:0!important;border-collapse:collapse!important;border-spacing:0!important;table-layout:fixed!important}
+.tr-excel-template .tr-signature-excel th,.tr-excel-template .tr-signature-excel td{border:1px solid #111!important;outline:0!important}
+.tr-excel-template .tr-signature-excel .tr-signature-head th{border-top:1.5px solid #111!important;border-bottom:1.5px solid #111!important}
+.tr-excel-template .tr-signature-excel .tr-signature-sign th,.tr-excel-template .tr-signature-excel .tr-signature-sign td{border-bottom:1.5px solid #111!important}
+@media print{
+ .tr-excel-template .tr-reason-check{font-size:13px!important;font-weight:900!important}
+ .tr-excel-template .tr-signature-excel th,.tr-excel-template .tr-signature-excel td{border:.8pt solid #111!important}
+ .tr-excel-template .tr-signature-excel .tr-signature-head th{border-top:1.2pt solid #111!important;border-bottom:1.2pt solid #111!important}
+ .tr-excel-template .tr-signature-excel .tr-signature-sign th,.tr-excel-template .tr-signature-excel .tr-signature-sign td{border-bottom:1.2pt solid #111!important}
+}
