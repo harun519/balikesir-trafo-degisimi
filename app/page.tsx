@@ -597,10 +597,25 @@ async function kayitlariGetir(){
     };
     const kontrol=normalizeTrafoRecord(veri);if(kontrol.errors.length){setFormHatalari(kontrol.errors);setGenelHata(kontrol.errors.join(" "));setKaydediliyor(false);return;}
     Object.assign(veri,kontrol.value);
-    const sonuc=duzenlenenId
-      ? await supabase.from("trafo_degisim").update(veri).eq("id",duzenlenenId)
-      : await supabase.from("trafo_degisim").insert(veri);
+    // Güncelleme isteğinde yalnızca hata kontrolü yeterli değil:
+    // RLS veya yanlış/boş ID durumunda PostgREST 0 satır döndürüp hata vermeyebilir.
+    // Bu nedenle değişen satırı geri alıp gerçekten güncellendiğini doğrula.
+    let sonuc;
+    try {
+      sonuc = duzenlenenId
+        ? await supabase.from("trafo_degisim").update(veri).eq("id",duzenlenenId).select("id").maybeSingle()
+        : await supabase.from("trafo_degisim").insert(veri).select("id").single();
+    } catch (err:any) {
+      setGenelHata(err?.message||"Kayıt işlemi tamamlanamadı.");
+      setKaydediliyor(false);
+      return;
+    }
     if(sonuc.error){setGenelHata(sonuc.error.message);setKaydediliyor(false);return;}
+    if(duzenlenenId && !sonuc.data){
+      setGenelHata("Kayıt güncellenemedi: kayıt bulunamadı veya güncelleme yetkiniz yok. Form açık bırakıldı; tekrar kontrol edin.");
+      setKaydediliyor(false);
+      return;
+    }
     setBasariMesaji(duzenlenenId?"Kayıt başarıyla güncellendi.":"Yeni trafo değişim kaydı başarıyla eklendi.");
     try{localStorage.removeItem("trafo_yeni_kayit_taslak");setTaslakVar(false);}catch{}
     formTemizle();await kayitlariGetir();if(yonetici&&sayfa==="loglar")await auditLoglariGetir();setKaydediliyor(false);setSayfa("kayitlar");window.scrollTo({top:0,behavior:"smooth"});
