@@ -689,10 +689,22 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(46,<> {head("Sökülen Hasarlı Trafodaki görünür hasarlar/kusurlar",4)}{cell(form.gorunurHasar,4)}</>)}
         {row(47,<> {head("Muhtemel Arızalanma Nedeni",4)}{cell(form.muhtemelNeden,4)}</>)}
         {row(48,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
-        {row(49,<> {head("Tanzim Eden",3)}{head("Kontrol Eden",3)}{head("Onaylayan",2)}</>)}
-        {row(50,<> {head("Tarih")}{cell(form.tanzimTarihi,2)}{cell(form.kontrolTarihi,3)}{cell(form.onayTarihi,1)}{cell("Onay Notu (Varsa)")}</>)}
-        {row(51,<> {head("Adı Soyadı")}{cell(form.tanzimEden,2)}{cell(form.kontrolEden,3)}{cell(form.onaylayan,1)}{cell(form.onayNotu)}</>)}
-        {row(52,<> {head("İmzası")}{cell("________________",2)}{cell("________________",3)}{cell("________________",1)}{cell(form.onayNotu)}</>)}
+        {row(49,<> {head("Tanzim Eden",3)}{head("Kontrol Eden",3)}{head("Onaylayan",2)}</>, "tr-signature-row tr-signature-head")}
+        {row(50,<> 
+          <td colSpan={3} className="tr-signature-cell"><span className="tr-signature-label">Tarih</span><span className="tr-signature-value">{form.tanzimTarihi || ""}</span></td>
+          <td colSpan={3} className="tr-signature-cell"><span className="tr-signature-label">Tarih</span><span className="tr-signature-value">{form.kontrolTarihi || ""}</span></td>
+          <td colSpan={2} className="tr-signature-cell"><span className="tr-signature-label">Tarih</span><span className="tr-signature-value">{form.onayTarihi || ""}</span></td>
+        </>, "tr-signature-row")}
+        {row(51,<> 
+          <td colSpan={3} className="tr-signature-cell"><span className="tr-signature-label">Adı Soyadı</span><span className="tr-signature-value">{form.tanzimEden || ""}</span></td>
+          <td colSpan={3} className="tr-signature-cell"><span className="tr-signature-label">Adı Soyadı</span><span className="tr-signature-value">{form.kontrolEden || ""}</span></td>
+          <td colSpan={2} className="tr-signature-cell"><span className="tr-signature-label">Adı Soyadı</span><span className="tr-signature-value">{form.onaylayan || ""}</span></td>
+        </>, "tr-signature-row")}
+        {row(52,<> 
+          <td colSpan={3} className="tr-signature-cell tr-signature-sign"><span className="tr-signature-label">İmzası</span><span className="tr-signature-line"></span></td>
+          <td colSpan={3} className="tr-signature-cell tr-signature-sign"><span className="tr-signature-label">İmzası</span><span className="tr-signature-line"></span></td>
+          <td colSpan={2} className="tr-signature-cell tr-signature-sign"><span className="tr-signature-label">İmzası</span><span className="tr-signature-line"></span></td>
+        </>, "tr-signature-row")}
       </tbody>
     </table>
   </div>;
