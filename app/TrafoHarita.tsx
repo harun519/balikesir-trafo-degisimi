@@ -280,37 +280,35 @@ export default function TrafoHarita() {
   const [nedenFiltre,setNedenFiltre]=useState("");
   const supabase = useMemo(getSupabaseBrowserClient, []);
   const degisimIndex = useMemo(() => {
-    // Lokasyon, fiziksel trafo ve TR kimliklerini ayrı indeksle.
+    // Kimlik alanları aynı kayıt içinde farklı kolonlara yazılmış olabilse de
+    // aynı SHP kimliğiyle eşleşsin (lokasyon / trafo / TR çapraz kontrolü).
     const idx = new Map<string, DegisimKaydi[]>();
-    const ekle = (prefix: string, value: any, kayit: DegisimKaydi) => {
-      const a = anahtar(value);
-      if (!a) return;
-      const k = prefix + ":" + a;
-      if (!idx.has(k)) idx.set(k, []);
-      const grup = idx.get(k)!;
-      if (!grup.some(x => x.id === kayit.id)) grup.push(kayit);
-    };
-    for (const k of degisimKayitlari) {
-      ekle("L", k.lokasyon_id, k);
-      ekle("T", k.trafo_id, k);
-      ekle("R", k.tr, k);
+    for (const kayit of degisimKayitlari) {
+      const keys = [kayit.lokasyon_id, kayit.trafo_id, kayit.tr]
+        .map(anahtar).filter(Boolean);
+      for (const key of new Set(keys)) {
+        if (!idx.has(key)) idx.set(key, []);
+        const grup = idx.get(key)!;
+        if (!grup.some(x => x.id === kayit.id)) grup.push(kayit);
+      }
     }
     idx.forEach(v => v.sort((a, b) => String(b.tarih || "").localeCompare(String(a.tarih || ""))));
     return idx;
   }, [degisimKayitlari]);
+
   const eslesen = (p: any) => {
-    const keys: [string, any][] = [
-      ["L", prop(p, "LOKASYON_I")],
-      ["T", p?.ID],
-      ["T", p?.GIS_ID],
-      ["R", p?.TR],
-      ["R", p?.KODU],
+    const values = [
+      prop(p, "LOKASYON_I", "LOKASYON_ID", "LOKASYON", "LOKASYON_NO"),
+      prop(p, "ID", "TRAFO_ID", "TRAF_ID"),
+      prop(p, "GIS_ID", "GISID"),
+      prop(p, "TR", "TRAFO_BOLGE_ADI"),
+      prop(p, "KODU", "KOD", "SAYAC_KODU"),
     ];
     const sonuc = new Map<number, DegisimKaydi>();
-    for (const [prefix, value] of keys) {
-      const a = anahtar(value);
-      if (!a) continue;
-      for (const kayit of degisimIndex.get(prefix + ":" + a) || []) sonuc.set(kayit.id, kayit);
+    for (const value of values) {
+      const key = anahtar(value);
+      if (!key) continue;
+      for (const kayit of degisimIndex.get(key) || []) sonuc.set(kayit.id, kayit);
     }
     return [...sonuc.values()].sort((a, b) => String(b.tarih || "").localeCompare(String(a.tarih || "")));
   };
