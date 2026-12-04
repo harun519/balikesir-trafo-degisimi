@@ -503,22 +503,15 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
 }
 
 
-/* Match the official workbook's bottom signature grid: blank C/F cells have no borders,
-   D:E and G:H merge exactly as in the source workbook; H50:H52 is the approval-note merge. */
-.tr-excel-template .tr-signature-row> :nth-child(3),
-.tr-excel-template .tr-signature-row> :nth-child(5){border:0!important;background:#fff!important}
-.tr-excel-template .tr-signature-row> :nth-child(1){text-align:center!important;vertical-align:top!important;font-weight:700!important}
-.tr-excel-template .tr-signature-head> :nth-child(2),
-.tr-excel-template .tr-signature-head> :nth-child(4),
-.tr-excel-template .tr-signature-head> :nth-child(6){text-align:center!important;vertical-align:middle!important;font-weight:700!important}
-.tr-excel-template .tr-signature-row:not(.tr-signature-head)> :nth-child(2),
-.tr-excel-template .tr-signature-row:not(.tr-signature-head)> :nth-child(4),
-.tr-excel-template .tr-signature-row:not(.tr-signature-head)> :nth-child(6){text-align:left!important;vertical-align:middle!important}
+/* Signature section: contiguous 8-column Excel grid, no phantom spacer columns. */
+.tr-excel-template .tr-signature-row>th,
+.tr-excel-template .tr-signature-row>td{border:.55pt solid #333!important;box-sizing:border-box!important;padding:2px 3px!important}
+.tr-excel-template .tr-signature-head th{text-align:center!important;font-weight:700!important;height:5.3mm!important}
+.tr-excel-template .tr-signature-row:not(.tr-signature-head) th{text-align:left!important;font-weight:700!important;width:auto!important}
+.tr-excel-template .tr-signature-row:not(.tr-signature-head) td{text-align:left!important;font-weight:400!important}
 .tr-excel-template .tr-signature-row{height:5.3mm!important}
-.tr-excel-template .tr-signature-sign{height:9.5mm!important}
-.tr-excel-template .tr-signature-sign>td{height:9.5mm!important}
-.tr-excel-template .tr-excel-note-cell{border:1px solid #333!important;vertical-align:top!important;text-align:left!important;padding:2px 3px!important}
+.tr-excel-template .tr-signature-sign,.tr-excel-template .tr-signature-sign>td{height:10mm!important}
 @media print{
  .tr-excel-template .tr-signature-row{height:5.3mm!important}
- .tr-excel-template .tr-signature-sign,.tr-excel-template .tr-signature-sign>td{height:9.5mm!important}
+ .tr-excel-template .tr-signature-sign,.tr-excel-template .tr-signature-sign>td{height:10mm!important}
 }
