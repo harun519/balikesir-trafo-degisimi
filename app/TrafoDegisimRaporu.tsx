@@ -606,8 +606,8 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(7,<> {cell(form.il)}{cell(form.ilce)}{cell(form.belde)}{cell(form.mahalle)}{cell(form.koy)}{cell(form.trafoBolgeAdi)}{cell(form.trafoBolgeNo)}{cell(form.montajYeri)}</>)}
         {row(8,<th colSpan={8} className="tr-section">TRAFO DEĞİŞİM NEDENİ: {form.degisimNedenleri.join(" · ") || value(form.digerNeden)}</th>)}
         {row(9,<> {head("Yanık: "+reason("YANIK"))}{head("Kısmi Arızalı: "+reason("KISMİ"))}{head("Arıza Riski/İhtimali: "+reason("RİSK"))}{cell("")}{head("Güç Değişimi: "+reason("GÜÇ"))}{head("Yeni Montaj: "+reason("YENİ"))}{head("Diğer: "+(form.digerNeden?"✓":"")+"",2)}</>)}
-        {row(10,<> {head("Arıza/Kesinti Tarihi:",2)}{cell(formatDate(form.arizaTarihi),2)}{head("Saati:",2)}{cell(form.arizaSaati,2)}</>)}
-        {row(11,<> {head("Enerji Verme Tarihi:",2)}{cell(formatDate(form.enerjiVermeTarihi),2)}{head("Saati:",2)}{cell(form.enerjiVermeSaati,2)}</>)}
+        {row(10,<> {head("Arıza/Kesinti Tarihi: Saati:",2)}{cell(formatDate(form.arizaTarihi),2)}{head("Enerji Verme Tarihi: Saati:",2)}{cell(formatDate(form.enerjiVermeTarihi),2)}</>)}
+        {row(11,<> {cell("",2)}{cell(form.arizaSaati,2)}{cell("",2)}{cell(form.enerjiVermeSaati,2)}</>)}
         {row(11,<>{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
         {row(12,<>{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
         {row(13,<>{head("DEĞİŞEN TRAFO BİLGİLERİ:",3)}{head("Sökülen",1)}{head("Takılan",1)}{head("Sökülen Trafonun",3)}</>)}
