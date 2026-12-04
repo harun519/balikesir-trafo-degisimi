@@ -243,6 +243,8 @@ export default function TrafoDegisimRaporu({
   const [mesaj, setMesaj] = useState("");
   const [hata, setHata] = useState("");
   const [kayitDurumu, setKayitDurumu] = useState("");
+  const [taslakDurumu, setTaslakDurumu] = useState("Taslak henüz yok");
+  const taslakKey = "trafo_degisim_rapor_taslak_v1_" + (userId || "local");
 
   const kayit = useMemo(() => kayitlar.find(item => String(item.id) === recordId) || null, [kayitlar, recordId]);
 
@@ -252,7 +254,21 @@ export default function TrafoDegisimRaporu({
     setHata("");
     setKayitDurumu("");
     if (id === "__new__") {
-      setForm(baseForm({ id: 0 }));
+      const fresh = baseForm({ id: 0 });
+      try {
+        const raw = localStorage.getItem(taslakKey);
+        if (raw) {
+          const saved = JSON.parse(raw) as { form?: Partial<ReportForm>; savedAt?: string };
+          if (saved?.form && typeof saved.form === "object") {
+            setForm(mergeForm(fresh, saved.form));
+            setTaslakDurumu(saved.savedAt ? "Taslak kaydedildi · " + new Date(saved.savedAt).toLocaleString("tr-TR") : "Taslak geri yüklendi");
+            setKayitDurumu("Kaydedilmemiş taslak açıldı; kaldığınız yerden devam edebilirsiniz.");
+            return;
+          }
+        }
+      } catch {}
+      setForm(fresh);
+      setTaslakDurumu("Taslak otomatik kaydedilecek");
       setKayitDurumu("Yeni değişim · Boş form hazır. Kaydedince ana trafo kayıtlarına eklenecek.");
       return;
     }
@@ -286,6 +302,29 @@ export default function TrafoDegisimRaporu({
     // Form ilk açılışta yeni değişim hazırlama modunda başlar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!form || recordId !== "__new__") return;
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(taslakKey, JSON.stringify({ form, savedAt: new Date().toISOString() }));
+        setTaslakDurumu("Taslak otomatik kaydedildi · " + new Date().toLocaleTimeString("tr-TR"));
+      } catch {
+        setTaslakDurumu("Taslak bu cihazda kaydedilemedi");
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [form, recordId, taslakKey]);
+
+  function taslagiSil() {
+    if (!window.confirm("Kaydedilmiş taslak tamamen silinsin mi?")) return;
+    try { localStorage.removeItem(taslakKey); } catch {}
+    setForm(baseForm({ id: 0 }));
+    setTaslakDurumu("Taslak silindi");
+    setKayitDurumu("Yeni boş form hazır.");
+  }
+
+
 
   function patch<K extends keyof ReportForm>(key: K, next: ReportForm[K]) {
     setForm(old => old ? { ...old, [key]: next } : old);
@@ -374,6 +413,8 @@ export default function TrafoDegisimRaporu({
       if (createError) throw createError;
       const createdId = Number(newRecordId);
       if (!Number.isSafeInteger(createdId) || createdId <= 0) throw new Error("Yeni kayıt oluşturuldu ancak kayıt numarası alınamadı. Kayıtlar sayfasından kontrol edin.");
+      try { localStorage.removeItem(taslakKey); } catch {}
+      setTaslakDurumu("Taslak yeni kayda dönüştürüldü");
       setKayitDurumu("Yeni değişim #" + createdId + " oluşturuldu ve form kaydedildi.");
       setMesaj("Yeni trafo değişim kaydı ve raporu başarıyla oluşturuldu.");
       await onCreated(createdId);
@@ -402,6 +443,7 @@ export default function TrafoDegisimRaporu({
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={onBack} className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-600">← Geri</button>
           <button type="button" onClick={sifirla} disabled={!form || yukleniyor} className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-bold text-amber-800 disabled:opacity-50">Temel Bilgileri Yenile</button>
+          {recordId === "__new__" && <button type="button" onClick={taslagiSil} disabled={!form || yukleniyor} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-600 disabled:opacity-50">Taslağı Sil</button>}
           <button type="button" onClick={() => window.print()} disabled={!form || yukleniyor} className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-black text-blue-700 disabled:opacity-50">PDF / Yazdır</button>
           <button type="button" onClick={kaydet} disabled={!form || (recordId !== "__new__" && !kayit) || yukleniyor || kaydediliyor} className="rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-black text-white shadow-sm hover:bg-blue-800 disabled:opacity-50">{kaydediliyor ? "Kaydediliyor…" : recordId === "__new__" ? "Yeni Değişimi Oluştur" : "Formu Kaydet"}</button>
         </div>
@@ -416,7 +458,7 @@ export default function TrafoDegisimRaporu({
               {kayitlar.map(item => <option key={item.id} value={String(item.id)}>{(item.ilce || "İlçe yok") + " / " + (item.mahalle || "Mahalle yok") + " · " + (item.trafo_id || item.tr || ("Kayıt #" + item.id)) + " · " + (item.tarih || "Tarih yok")}</option>)}
             </select>
           </label>
-          <div className="text-xs text-slate-500 md:max-w-[360px]">{kayitDurumu || "Yeni değişim için boş formu doldurun; mevcut değişim için listeden kayıt seçin."}</div>
+          <div className="text-xs text-slate-500 md:max-w-[360px]"><div>{kayitDurumu || "Yeni değişim için boş formu doldurun; mevcut değişim için listeden kayıt seçin."}</div>{recordId === "__new__" && <div className="mt-1 font-semibold text-emerald-700">● {taslakDurumu}</div>}</div>
         </div>
         {yukleniyor && <p className="mt-3 text-xs font-semibold text-blue-700">Form bilgileri yükleniyor…</p>}
         {hata && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{hata}</p>}
@@ -552,9 +594,9 @@ const BAĞLANTI_GRUPLARI = ["","DYN-11","YZN-11","YNd-11","Yd-11","Dd-0","Yy-0",
 const UK_DEGERLERI = ["","4","4,44","4,5","4,49","5","6","6,5","7"];
 const TRAFO_TIPLERI = ["","GEN. DEPOLU","GEN.DEPOLU","HERMETİK","KURU TİP","DÖKME REÇİNELİ"];
 const TAMIR_FIRMALARI = ["","SEM","ETİTAŞ","MAKSAN","ASTOR","BEST","ELTAŞ","ÖZTRAFO","DİĞER"];
-function ComboField({ label, value: current, onChange, options, type = "text" }: { label: string; value: string; onChange: (value: string) => void; options: string[]; type?: string }) {
-  const id = useId();
-  return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span><input type={type} list={id} value={current} onChange={e => onChange(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"/><datalist id={id}>{Array.from(new Set(options)).map(option => <option key={option} value={option}/>)}</datalist></label>;
+function ComboField({ label, value: current, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: string[] }) {
+  const values = Array.from(new Set([...(current ? [current] : []), ...options]));
+  return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span><select value={current} onChange={e => onChange(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"><option value="">Seçiniz…</option>{values.filter(Boolean).map(option => <option key={option} value={option}>{option}</option>)}</select></label>;
 }
 function SelectField({ label, value: current, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: string[] }) {
   return <label className="block min-w-0"><span className="mb-1.5 block text-xs font-semibold text-slate-600">{label}</span><select value={current} onChange={e => onChange(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500">{options.map(option => <option key={option} value={option}>{option || "Seçiniz…"}</option>)}</select></label>;
