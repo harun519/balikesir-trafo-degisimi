@@ -472,17 +472,21 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
 .tr-excel-template tr:nth-child(26) th{background:#e7e6e6!important;font-weight:800!important}
 .tr-excel-template tr:nth-child(n+49) th{font-weight:800!important}
 @media print{
-  @page{size:A4 portrait;margin:42mm 6mm 18mm 6mm}
-  html,body{width:100%!important;height:auto!important;background:#fff!important}
+  /* Excel A:H raporunu tek A4 yatay sayfaya oturt; önceki 42mm üst boşluk
+     ve portrait tanımı içeriği sayfanın küçük bir bölümüne sıkıştırıyordu. */
+  @page{size:A4 landscape;margin:5mm}
+  html,body{width:100%!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important}
   body *{visibility:hidden!important}
   .trafo-report-print,.trafo-report-print *{visibility:visible!important}
-  .trafo-report-print{display:block!important;position:fixed!important;left:0!important;top:0!important;width:100%!important;padding:0!important;margin:0!important;background:#fff!important;color:#111!important;font-family:Arial,Helvetica,sans-serif!important}
+  .trafo-report-print{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;padding:0!important;margin:0!important;background:#fff!important;color:#111!important;font-family:Arial,Helvetica,sans-serif!important}
   .trafo-report-screen{display:none!important}
-  .tr-excel-template{width:100%!important;font-size:6.2px!important;line-height:1.02!important;page-break-inside:avoid!important}
-  .tr-excel-template td,.tr-excel-template th{padding:1px 2px!important;border:.5pt solid #333!important}
-  .tr-excel-template .tr-title{font-size:10px!important;height:18px!important}
-  .tr-excel-template .tr-section{font-size:6.5px!important}
-  .tr-excel-template tr:nth-child(6) th{font-size:5.4px!important}
-  .tr-excel-template tr:nth-child(9) th{font-size:5px!important}
+  .tr-excel-template{width:100%!important;height:auto!important;font-size:7px!important;line-height:1.08!important;page-break-inside:avoid!important}
+  .tr-excel-template td,.tr-excel-template th{padding:1.5px 2.5px!important;border:.5pt solid #333!important}
+  .tr-excel-template .tr-title{font-size:11px!important;height:20px!important}
+  .tr-excel-template .tr-section{font-size:7px!important}
+  .tr-excel-template tr:nth-child(6) th{font-size:6px!important}
+  .tr-excel-template tr:nth-child(9) th{font-size:5.8px!important}
   .tr-excel-template tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  .tr-excel-template thead{display:table-header-group}
+  .tr-excel-template tfoot{display:table-footer-group}
 }
