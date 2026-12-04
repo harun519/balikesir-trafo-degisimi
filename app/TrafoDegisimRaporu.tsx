@@ -689,22 +689,18 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(46,<> {head("Sökülen Hasarlı Trafodaki görünür hasarlar/kusurlar",4)}{cell(form.gorunurHasar,4)}</>)}
         {row(47,<> {head("Muhtemel Arızalanma Nedeni",4)}{cell(form.muhtemelNeden,4)}</>)}
         {row(48,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
-        {row(49,<> {head("Tanzim Eden",3)}{head("Kontrol Eden",3)}{head("Onaylayan",2)}</>, "tr-signature-row tr-signature-head")}
+        {row(49,<> 
+          {cell("")}{head("Tanzim Eden")}{cell("")}{head("Kontrol Eden",2)}{cell("")}{head("Onaylayan",2)}
+        </>, "tr-signature-row tr-signature-head")}
         {row(50,<> 
-          <td colSpan={3} className="tr-signature-cell"><span className="tr-signature-label">Tarih</span><span className="tr-signature-value">{form.tanzimTarihi || ""}</span></td>
-          <td colSpan={3} className="tr-signature-cell"><span className="tr-signature-label">Tarih</span><span className="tr-signature-value">{form.kontrolTarihi || ""}</span></td>
-          <td colSpan={2} className="tr-signature-cell"><span className="tr-signature-label">Tarih</span><span className="tr-signature-value">{form.onayTarihi || ""}</span></td>
+          {head("Tarih")}{cell(form.tanzimTarihi || "")}{cell("")}{cell(form.kontrolTarihi || "",2)}{cell("")}{cell(form.onayTarihi || "")}{cell(form.onayNotu || "",1)}
         </>, "tr-signature-row")}
         {row(51,<> 
-          <td colSpan={3} className="tr-signature-cell"><span className="tr-signature-label">Adı Soyadı</span><span className="tr-signature-value">{form.tanzimEden || ""}</span></td>
-          <td colSpan={3} className="tr-signature-cell"><span className="tr-signature-label">Adı Soyadı</span><span className="tr-signature-value">{form.kontrolEden || ""}</span></td>
-          <td colSpan={2} className="tr-signature-cell"><span className="tr-signature-label">Adı Soyadı</span><span className="tr-signature-value">{form.onaylayan || ""}</span></td>
+          {head("Adı Soyadı")}{cell(form.tanzimEden || "")}{cell("")}{cell(form.kontrolEden || "",2)}{cell("")}{cell(form.onaylayan || "")}{cell("")}
         </>, "tr-signature-row")}
         {row(52,<> 
-          <td colSpan={3} className="tr-signature-cell tr-signature-sign"><span className="tr-signature-label">İmzası</span><span className="tr-signature-line"></span></td>
-          <td colSpan={3} className="tr-signature-cell tr-signature-sign"><span className="tr-signature-label">İmzası</span><span className="tr-signature-line"></span></td>
-          <td colSpan={2} className="tr-signature-cell tr-signature-sign"><span className="tr-signature-label">İmzası</span><span className="tr-signature-line"></span></td>
-        </>, "tr-signature-row")}
+          {head("İmzası")}{cell("")}{cell("")}{cell("",2)}{cell("")}{cell("")}{cell("")}
+        </>, "tr-signature-row tr-signature-sign")}
       </tbody>
     </table>
   </div>;
