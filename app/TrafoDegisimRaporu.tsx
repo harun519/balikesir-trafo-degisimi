@@ -689,10 +689,10 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(46,<> {head("Sökülen Hasarlı Trafodaki görünür hasarlar/kusurlar",4)}{cell(form.gorunurHasar,4)}</>)}
         {row(47,<> {head("Muhtemel Arızalanma Nedeni",4)}{cell(form.muhtemelNeden,4)}</>)}
         {row(48,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
-        {row(49,<> {cell("")}{head("Tanzim Eden",2)}{head("Kontrol Eden",2)}{cell("")}{head("Onaylayan",2)}</>)}
-        {row(50,<> {head("Tarih")}{cell(form.tanzimTarihi,2)}{cell(form.kontrolTarihi,2)}{cell(form.onayTarihi,2)}{cell(form.onayNotu)}</>)}
-        {row(51,<> {head("Adı Soyadı")}{cell(form.tanzimEden,2)}{cell(form.kontrolEden,2)}{cell(form.onaylayan,2)}{cell(form.onayNotu)}</>)}
-        {row(52,<> {head("İmzası")}{cell("________________",2)}{cell("________________",2)}{cell("________________",2)}{cell(form.onayNotu)}</>)}
+        {row(49,<> {head("Tanzim Eden",3)}{head("Kontrol Eden",3)}{head("Onaylayan",2)}</>)}
+        {row(50,<> {head("Tarih")}{cell(form.tanzimTarihi,2)}{cell(form.kontrolTarihi,3)}{cell(form.onayTarihi,1)}{cell("Onay Notu (Varsa)")}</>)}
+        {row(51,<> {head("Adı Soyadı")}{cell(form.tanzimEden,2)}{cell(form.kontrolEden,3)}{cell(form.onaylayan,1)}{cell(form.onayNotu)}</>)}
+        {row(52,<> {head("İmzası")}{cell("________________",2)}{cell("________________",3)}{cell("________________",1)}{cell(form.onayNotu)}</>)}
       </tbody>
     </table>
   </div>;
