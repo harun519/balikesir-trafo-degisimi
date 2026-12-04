@@ -689,19 +689,37 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(46,<> {head("Sökülen Hasarlı Trafodaki görünür hasarlar/kusurlar",4)}{cell(form.gorunurHasar,4)}</>)}
         {row(47,<> {head("Muhtemel Arızalanma Nedeni",4)}{cell(form.muhtemelNeden,4)}</>)}
         {row(48,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
-        {row(49,<> 
-          {head("")}{head("Tanzim Eden",2)}{head("Kontrol Eden",3)}{head("Onaylayan",2)}
-        </>, "tr-signature-row tr-signature-head")}
-        {row(50,<> 
-          {head("Tarih")}{cell(form.tanzimTarihi || "",2)}{cell(form.kontrolTarihi || "",3)}{cell(form.onayTarihi || "",2)}
-        </>, "tr-signature-row")}
-        {row(51,<> 
-          {head("Adı Soyadı")}{cell(form.tanzimEden || "",2)}{cell(form.kontrolEden || "",3)}{cell(form.onaylayan || "",2)}
-        </>, "tr-signature-row")}
-        {row(52,<> 
-          {head("İmzası")}{cell("",2)}{cell("",3)}{cell("",2)}
-        </>, "tr-signature-row tr-signature-sign")}
-      </tbody>
+        {row(49,<td colSpan={8} className="tr-signature-wrap">
+          <div className="tr-signature-layout">
+            <table className="tr-signature-block tr-signature-author">
+              <colgroup><col style={{width:"34%"}}/><col style={{width:"66%"}}/></colgroup>
+              <tbody>
+                <tr><th colSpan={2}>Tanzim Eden</th></tr>
+                <tr><th>Tarih</th><td>{formatDate(form.tanzimTarihi)}</td></tr>
+                <tr><th>Adı Soyadı</th><td>{form.tanzimEden || ""}</td></tr>
+                <tr><th>İmzası</th><td></td></tr>
+              </tbody>
+            </table>
+            <table className="tr-signature-block tr-signature-control">
+              <colgroup><col style={{width:"100%"}}/></colgroup>
+              <tbody>
+                <tr><th>Kontrol Eden</th></tr>
+                <tr><td>{form.kontrolEden || ""}</td></tr>
+                <tr><td>{form.kontrolUnvan || ""}</td></tr>
+                <tr><td></td></tr>
+              </tbody>
+            </table>
+            <table className="tr-signature-block tr-signature-approval">
+              <colgroup><col style={{width:"56%"}}/><col style={{width:"44%"}}/></colgroup>
+              <tbody>
+                <tr><th colSpan={2}>Onaylayan</th></tr>
+                <tr><th>{form.onaylayan || "Adı Soyadı"}</th><td rowSpan={3} className="tr-signature-note">Onay Notu (Varsa):<br/>{form.onayNotu || ""}</td></tr>
+                <tr><th>{formatDate(form.onayTarihi)}</th></tr>
+                <tr><th>İmzası</th></tr>
+              </tbody>
+            </table>
+          </div>
+        </td>, "tr-signature-outer")}      </tbody>
     </table>
   </div>;
 }
