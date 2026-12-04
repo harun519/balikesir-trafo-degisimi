@@ -686,14 +686,14 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(15,<> {head("Seri No",3)}{cell(form.sokulen.seriNo)}{cell(form.takilan.seriNo)}{head("Değişim Faslı")}{cell("")}{cell("")}</>)}
         {row(16,<> {head("İmal Yılı",3)}{cell(form.sokulen.imalYili)}{cell(form.takilan.imalYili)}{head(degisimFasliEtiketi(form.degisimFasli),3)}</>)}
         {row(17,<> {head("Gerilimi (OG/AG)",3)}{cell(form.sokulen.gerilim)}{cell(form.takilan.gerilim)}{head("Not: 30 yıl ve üzeri trafolar yatırım faslından değiştirilecektir.",3)}</>)}
-        {row(18,<> {head("Gücü (KVA)",3)}{cell(form.sokulen.guc)}{cell(form.takilan.guc)}{cell("")}{cell("")}{cell("")}</>)}
-        {row(19,<> {head("Bağlantı Grubu",3)}{cell(form.sokulen.baglantiGrubu)}{cell(form.takilan.baglantiGrubu)}{cell("")}{cell("")}{cell("")}</>)}
-        {row(20,<> {head("Kısa Devre Gerilimi (%Uk)",3)}{cell(form.sokulen.kisaDevreGerilimi)}{cell(form.takilan.kisaDevreGerilimi)}{cell("")}{cell("")}{cell("")}</>)}
-        {row(21,<> {head("Tipi (Gen.Dep/Hermetik/Kuru Tip)",3)}{cell(form.sokulen.tipi)}{cell(form.takilan.tipi)}{cell("")}{cell("")}{cell("")}</>)}
-        {row(22,<> {head("Tamir Görmüş ise ;Firma Adı",3)}{cell(form.sokulen.tamirFirmasi)}{cell(form.takilan.tamirFirmasi)}{cell("")}{cell("")}{cell("")}</>)}
-        {row(23,<> {head("Tamir Tarihi",3)}{cell(form.sokulen.tamirTarihi)}{cell(form.takilan.tamirTarihi)}{cell("")}{cell("")}{cell("")}</>)}
-        {row(24,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
-        {row(25,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
+        {row(18,<> {head("Gücü (KVA)",3)}{cell(form.sokulen.guc)}{cell(form.takilan.guc)}<td colSpan={3} rowSpan={8}/></>)}
+        {row(19,<> {head("Bağlantı Grubu",3)}{cell(form.sokulen.baglantiGrubu)}{cell(form.takilan.baglantiGrubu)}</>)}
+        {row(20,<> {head("Kısa Devre Gerilimi (%Uk)",3)}{cell(form.sokulen.kisaDevreGerilimi)}{cell(form.takilan.kisaDevreGerilimi)}</>)}
+        {row(21,<> {head("Tipi (Gen.Dep/Hermetik/Kuru Tip)",3)}{cell(form.sokulen.tipi)}{cell(form.takilan.tipi)}</>)}
+        {row(22,<> {head("Tamir Görmüş ise ;Firma Adı",3)}{cell(form.sokulen.tamirFirmasi)}{cell(form.takilan.tamirFirmasi)}</>)}
+        {row(23,<> {head("Tamir Tarihi",3)}{cell(form.sokulen.tamirTarihi)}{cell(form.takilan.tamirTarihi)}</>)}
+        {row(24,<>{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
+        {row(25,<>{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
         {row(26,<> {head("TRAFO POSTASININ MEVCUT DURUMU:",5)}{head("Sökülen")}{head("Takılan")}{head("Açıklama")}</>, "tr-section")}
         {row(27,<> {head("AG Dağıtım Panosu Gücü (KVA)",5)}{cell(form.posta.agPanoGucu?.sokulen || form.sokulen.guc)}{cell(form.posta.agPanoGucu?.takilan || form.takilan.guc)}{cell(form.posta.agPanoGucu?.aciklama)}</>)}
         {row(28,<> {head("Trafo AG (Sekonder) Nominal Akımı (A)",5)}{cell(form.posta.sekonderAkimi?.sokulen)}{cell(form.posta.sekonderAkimi?.takilan)}{cell(form.posta.sekonderAkimi?.aciklama)}</>)}
