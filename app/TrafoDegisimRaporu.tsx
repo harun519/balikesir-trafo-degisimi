@@ -595,7 +595,7 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
   const row = (n: number, children: ReactNode, cls = "") => <tr key={n} className={cls}>{children}</tr>;
   return <div className="trafo-report-print">
     <table className="tr-excel-template">
-      <colgroup>{[15.7,18.3,15.7,17.1,18.1,19,19,15.7].map((w,i)=><col key={i} style={{width:w+"%"}}/>)}</colgroup>
+      <colgroup>{[15.7,18.3,15.7,17.1,18.1,19,19,15.7].map((w,i)=><col key={i} style={{width:(w/138.69*100)+"%"}}/>)}</colgroup>
       <tbody>
         {row(1,<th colSpan={8} className="tr-title">OG / AG TRAFO DEĞİŞİM /MONTAJ RAPORU</th>)}
         {row(2,<>{head("ULUDAĞ ELEKTRİK DAĞITIM A.Ş.",3)}{cell("")}{cell("Rapor Tarihi ve No.su "+formatDate(form.raporTarihi)+" / "+value(form.raporNo),4)}</>)}
@@ -622,18 +622,33 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(23,<> {head("Tamir Tarihi",3)}{cell(form.sokulen.tamirTarihi)}{cell(form.takilan.tamirTarihi)}{cell("")}{cell("")}{cell("")}</>)}
         {row(24,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
         {row(25,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
-        {row(26,<th colSpan={5} className="tr-section">TRAFO POSTASININ MEVCUT DURUMU:</th>)}
-        {row(27,<> {head("Kontrol Kalemi",5)}{head("Sökülen")}{head("Takılan")}{head("Açıklama")}</>, "tr-colheads")}
-        {POST_ROWS.map((r,i)=>row(28+i,<> {head(r.label,5)}{cell(form.posta[r.key]?.sokulen)}{cell(form.posta[r.key]?.takilan)}{cell(form.posta[r.key]?.aciklama)}</>))}
-        {row(44,<th colSpan={8} className="tr-section">DEĞİŞEN Trafonun /Yerinin DURUMU ve MUHTEMEL YANMA /ARIZALANMA NEDENİ:</th>)}
-        {row(45,<> {head("Trafonun Enerji Aldığı TEİAŞ TM Adı/TM Fider Adı",4)}{cell([form.teiasTm,form.teiasFider].filter(Boolean).join(" - "),4)}</>)}
-        {row(46,<> {head("Trafonun Yerinin Yükseltisi /Rakımı (m)",4)}{cell(form.rakim,4)}</>)}
-        {row(47,<> {head("Arıza Esnasındaki Hava Durumu ve Tahmini Sıcaklığı",4)}{cell(form.havaDurumu,4)}</>)}
-        {row(48,<> {head("Trafonun Arızada Maruz Kaldığı Başka Dış Etkiler (Varsa)",4)}{cell(form.disEtkiler,4)}</>)}
-        {row(49,<> {head("Sökülen Hasarlı Trafodaki görünür hasarlar/kusurlar",4)}{cell(form.gorunurHasar,4)}</>)}
-        {row(50,<> {head("Muhtemel Arızalanma Nedeni",4)}{cell(form.muhtemelNeden,4)}</>)}
-        {row(51,<> {head("Tanzim Eden",2)}{head("Kontrol Eden",3)}{head("Onaylayan",2)}{cell("")}</>)}
-        {row(52,<> {head("Tarih / Adı Soyadı / İmzası",2)}{cell([form.tanzimTarihi,form.tanzimEden,form.tanzimUnvan].filter(Boolean).join(" · "),3)}{cell([form.kontrolTarihi,form.kontrolEden,form.kontrolUnvan].filter(Boolean).join(" · "),2)}{cell([form.onayTarihi,form.onaylayan,form.onayUnvan,form.onayNotu].filter(Boolean).join(" · "),1)}</>)}
+        {row(26,<> {head("TRAFO POSTASININ MEVCUT DURUMU:",5)}{head("Sökülen")}{head("Takılan")}{head("Açıklama")}</>, "tr-section")}
+        {row(27,<> {head("AG Dağıtım Panosu Gücü (KVA)",5)}{cell(form.posta.agPanoGucu?.sokulen || form.sokulen.guc)}{cell(form.posta.agPanoGucu?.takilan || form.takilan.guc)}{cell(form.posta.agPanoGucu?.aciklama)}</>)}
+        {row(28,<> {head("Trafo AG (Sekonder) Nominal Akımı (A)",5)}{cell(form.posta.sekonderAkimi?.sokulen)}{cell(form.posta.sekonderAkimi?.takilan)}{cell(form.posta.sekonderAkimi?.aciklama)}</>)}
+        {row(29,<> {head("Pano Giriş Term.Many.Oto. Şalter Nominal Akımı (A)",5)}{cell(form.posta.panoSalterAkimi?.sokulen)}{cell(form.posta.panoSalterAkimi?.takilan)}{cell(form.posta.panoSalterAkimi?.aciklama)}</>)}
+        {row(30,<> {head("Pano Giriş AG (R,S,T) Faz Akımları",3)}{head("Puant Akımları (A)",2)}{cell(form.posta.puantAkimi?.sokulen)}{cell(form.posta.puantAkimi?.takilan)}{cell(form.posta.puantAkimi?.aciklama)}</>)}
+        {row(31,<> {cell("",3)}{head("Ölçüm Tarihi ve Saati",2)}{cell(form.posta.olcumTarihSaat?.sokulen)}{cell(form.posta.olcumTarihSaat?.takilan)}{cell(form.posta.olcumTarihSaat?.aciklama)}</>)}
+        {row(32,<> {head("Trafo Zati Koruması (500 KVA ve üstü trafolarda) (Var/Yok)",5)}{cell(form.posta.zatiKoruma?.sokulen)}{cell(form.posta.zatiKoruma?.takilan)}{cell(form.posta.zatiKoruma?.aciklama)}</>)}
+        {row(33,<> {head("Trafo OG Koruma (Var/Yok) (Var;Sig.Ayırıcı/Sig.Yük Ayr/kesici)",5)}{cell([form.posta.ogKoruma?.sokulen,form.posta.ogKorumaTipi?.sokulen].filter(Boolean).join(" / "))}{cell([form.posta.ogKoruma?.takilan,form.posta.ogKorumaTipi?.takilan].filter(Boolean).join(" / "))}{cell(form.posta.ogKoruma?.aciklama || form.posta.ogKorumaTipi?.aciklama)}</>)}
+        {row(34,<> {head("Trafo Buşing Ark Ekolatörleri ve Aralıklar (Yok/Var-Ayarsız/Var-Ayarlı)",5)}{cell(form.posta.bushing?.sokulen)}{cell(form.posta.bushing?.takilan)}{cell(form.posta.bushing?.aciklama)}</>)}
+        {row(35,<> {head("OG Parafudr (Var/Yok/….adedi Eksik)",5)}{cell(form.posta.ogParafudr?.sokulen)}{cell(form.posta.ogParafudr?.takilan)}{cell(form.posta.ogParafudr?.aciklama)}</>)}
+        {row(36,<> {head("Trafo ve AG Pano Kor.Topraklaması ve Direnci (Var-Ohm/Topr.Yok)",5)}{cell(form.posta.korumaTopraklama?.sokulen)}{cell(form.posta.korumaTopraklama?.takilan)}{cell(form.posta.korumaTopraklama?.aciklama)}</>)}
+        {row(37,<> {head("Trafo İşletme Topraklaması ve Direnci (Var-Ohm/Topr.Yok)",5)}{cell(form.posta.isletmeTopraklama?.sokulen)}{cell(form.posta.isletmeTopraklama?.takilan)}{cell(form.posta.isletmeTopraklama?.aciklama)}</>)}
+        {row(38,<> {head("Parafudr Topraklaması ve Direnci (Var-Ohm/Topr.Yok)",5)}{cell(form.posta.parafudrTopraklama?.sokulen)}{cell(form.posta.parafudrTopraklama?.takilan)}{cell(form.posta.parafudrTopraklama?.aciklama)}</>)}
+        {row(39,<> {head("Trafo Binası ise,Bina Topraklaması ve Direnci (Var-Ohm/Topr.Yok)",5)}{cell(form.posta.binaTopraklama?.sokulen)}{cell(form.posta.binaTopraklama?.takilan)}{cell(form.posta.binaTopraklama?.aciklama)}</>)}
+        {row(40,<> {head("Trafonun Yağ Seviye Durumu (Eksik/Normal)",5)}{cell(form.posta.yagSeviye?.sokulen)}{cell(form.posta.yagSeviye?.takilan)}{cell(form.posta.yagSeviye?.aciklama)}</>)}
+        {row(41,<th colSpan={8} className="tr-section">DEĞİŞEN Trafonun /Yerinin DURUMU ve MUHTEMEL YANMA /ARIZALANMA NEDENİ:</th>)}
+        {row(42,<> {head("Trafonun Enerji Aldığı TEİAŞ TM Adı/TM Fider Adı",4)}{cell([form.teiasTm,form.teiasFider].filter(Boolean).join(" - "),4)}</>)}
+        {row(43,<> {head("Trafonun Yerinin Yükseltisi /Rakımı (m)",4)}{cell(form.rakim,4)}</>)}
+        {row(44,<> {head("Arıza Esnasındaki Hava Durumu ve Tahmini Sıcaklığı",4)}{cell(form.havaDurumu,4)}</>)}
+        {row(45,<> {head("Trafonun Arızada Maruz Kaldığı Başka Dış Etkiler (Varsa)",4)}{cell(form.disEtkiler,4)}</>)}
+        {row(46,<> {head("Sökülen Hasarlı Trafodaki görünür hasarlar/kusurlar",4)}{cell(form.gorunurHasar,4)}</>)}
+        {row(47,<> {head("Muhtemel Arızalanma Nedeni",4)}{cell(form.muhtemelNeden,4)}</>)}
+        {row(48,<> {cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
+        {row(49,<> {head("Tanzim Eden",2)}{head("Kontrol Eden",3)}{head("Onaylayan",2)}{cell("")}</>)}
+        {row(50,<> {head("Tarih",1)}{cell(form.tanzimTarihi,1)}{head("Adı Soyadı",1)}{cell(form.tanzimEden,2)}{head("Tarih",1)}{cell(form.kontrolTarihi,1)}{head("Onay Notu (Varsa):",1)}</>)}
+        {row(51,<> {head("Adı Soyadı",1)}{cell(form.tanzimEden,1)}{head("Unvan",1)}{cell(form.kontrolUnvan,2)}{head("Adı Soyadı",1)}{cell(form.onaylayan,1)}{cell(form.onayNotu,1)}</>)}
+        {row(52,<> {head("İmzası",1)}{cell("________________",1)}{head("İmzası",1)}{cell("________________",2)}{head("İmzası",1)}{cell("________________",1)}{cell(form.onayNotu,1)}</>)}
       </tbody>
     </table>
   </div>;
