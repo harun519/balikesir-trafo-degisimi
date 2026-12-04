@@ -308,12 +308,12 @@ export default function TrafoDegisimRaporu({
       if (kayit) {
         const { data: existing, error: readError } = await supabase
           .from("trafo_degisim_raporlari")
-          .select("id")
+          .select("record_id")
           .eq("record_id", kayit.id)
           .maybeSingle();
         if (readError) throw readError;
         const result = existing
-          ? await supabase.from("trafo_degisim_raporlari").update(payload).eq("id", existing.id)
+          ? await supabase.from("trafo_degisim_raporlari").update(payload).eq("record_id", existing.record_id)
           : await supabase.from("trafo_degisim_raporlari").insert({ record_id: kayit.id, created_by: userId, ...payload });
         if (result.error) throw result.error;
         setKayitDurumu("Son kaydetme: " + new Date().toLocaleString("tr-TR"));
