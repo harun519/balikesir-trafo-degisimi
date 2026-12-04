@@ -57,7 +57,7 @@ const NEDEN_RENKLERI = [
 ];
 
 const norm = (v: any) => String(v ?? "").trim();
-const anahtar = (v: any) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "I").replace(/İ/g, "I").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+const anahtar = (v: any) => String(v ?? "").trim().replace(/(\.0+)$|(?<=\d)\.0+$/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "I").replace(/İ/g, "I").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim().replace(/\s+/g, " ");
 const esc = (v: any) => String(v ?? "—").replace(/[&<>'\"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c] || c));
 const prop = (p: any, ...keys: string[]) => { for (const k of keys) if (p?.[k] != null && String(p[k]).trim() !== "") return p[k]; return ""; };
 const shpTipiEtiket = (p: any) => anahtar(prop(p, "TIPI")) === "HARICI" ? "HARİCİ" : anahtar(prop(p, "TIPI")) === "DAHILI" ? "DAHİLİ" : norm(prop(p, "TIPI")) || "Bilinmiyor";
@@ -297,13 +297,16 @@ export default function TrafoHarita() {
   }, [degisimKayitlari]);
 
   const eslesen = (p: any) => {
-    const values = [
-      prop(p, "LOKASYON_I", "LOKASYON_ID", "LOKASYON", "LOKASYON_NO"),
-      prop(p, "ID", "TRAFO_ID", "TRAF_ID"),
-      prop(p, "GIS_ID", "GISID"),
-      prop(p, "TR", "TRAFO_BOLGE_ADI"),
-      prop(p, "KODU", "KOD", "SAYAC_KODU"),
-    ];
+    // SHP kolonları dosyaya göre değişebiliyor. Bir kategoride ilk dolu kolonu
+    // seçmek yerine, tüm bilinen kimlik kolonlarını exact-normalized eşleştir.
+    const alanlar = new Set([
+      "LOKASYONI", "LOKASYONID", "LOKASYON", "LOKASYONNO",
+      "ID", "TRAFOID", "TRAFID", "GISID", "TR",
+      "TRAFOBOLGEADI", "KODU", "KOD", "SAYACKODU",
+    ]);
+    const values = Object.entries(p || {})
+      .filter(([name, value]) => alanlar.has(anahtar(name).replace(/ /g, "")) && value != null && String(value).trim() !== "")
+      .map(([, value]) => value);
     const sonuc = new Map<number, DegisimKaydi>();
     for (const value of values) {
       const key = anahtar(value);
