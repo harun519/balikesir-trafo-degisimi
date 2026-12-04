@@ -280,17 +280,38 @@ export default function TrafoHarita() {
   const [nedenFiltre,setNedenFiltre]=useState("");
   const supabase = useMemo(getSupabaseBrowserClient, []);
   const degisimIndex = useMemo(() => {
+    // Lokasyon, fiziksel trafo ve TR kimliklerini ayrı indeksle.
     const idx = new Map<string, DegisimKaydi[]>();
+    const ekle = (prefix: string, value: any, kayit: DegisimKaydi) => {
+      const a = anahtar(value);
+      if (!a) return;
+      const k = prefix + ":" + a;
+      if (!idx.has(k)) idx.set(k, []);
+      const grup = idx.get(k)!;
+      if (!grup.some(x => x.id === kayit.id)) grup.push(kayit);
+    };
     for (const k of degisimKayitlari) {
-      const a = anahtar(k.lokasyon_id);
-      if (!a) continue;
-      if (!idx.has(a)) idx.set(a, []);
-      idx.get(a)!.push(k);
+      ekle("L", k.lokasyon_id, k);
+      ekle("T", k.trafo_id, k);
+      ekle("R", k.tr, k);
     }
     idx.forEach(v => v.sort((a, b) => String(b.tarih || "").localeCompare(String(a.tarih || ""))));
     return idx;
   }, [degisimKayitlari]);
-  const eslesen = (p: any) => degisimIndex.get(anahtar(prop(p, "LOKASYON_I"))) || [];
+  const eslesen = (p: any) => {
+    const keys: [string, any][] = [
+      ["L", prop(p, "LOKASYON_I")],
+      ["T", prop(p, "ID", "GIS_ID")],
+      ["R", prop(p, "TR", "KODU")],
+    ];
+    const sonuc = new Map<number, DegisimKaydi>();
+    for (const [prefix, value] of keys) {
+      const a = anahtar(value);
+      if (!a) continue;
+      for (const kayit of degisimIndex.get(prefix + ":" + a) || []) sonuc.set(kayit.id, kayit);
+    }
+    return [...sonuc.values()].sort((a, b) => String(b.tarih || "").localeCompare(String(a.tarih || "")));
+  };
 
   const veriyiKur = (x: any, ad: string) => {
     const a = ayir(x);
