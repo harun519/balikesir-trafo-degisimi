@@ -637,6 +637,7 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
   const cell = (v: unknown, span = 1, cls = "") => <td colSpan={span} className={cls}>{v === null || v === undefined ? "" : String(v)}</td>;
   const head = (v: string, span = 1) => <th colSpan={span}>{v}</th>;
   const reason = (name: string) => form.degisimNedenleri.some(x => x.toLocaleUpperCase("tr-TR").includes(name)) ? "✓" : "";
+  const degisimFasli = String(form.degisimFasli || "").trim().toLocaleUpperCase("tr-TR");
   const row = (n: number, children: ReactNode, cls = "") => <tr key={n} className={cls}>{children}</tr>;
   return <div className="trafo-report-print">
     <table className="tr-excel-template">
@@ -656,7 +657,7 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(13,<>{head("DEĞİŞEN TRAFO BİLGİLERİ:",3)}{head("Sökülen",1)}{head("Takılan",1)}{head("Sökülen Trafonun",3)}</>)}
         {row(14,<> {head("Markası",3)}{cell(form.sokulen.marka)}{cell(form.takilan.marka)}{head("Ömrü: "+value(form.sokulenOmu)+" yıl",3)}</>)}
         {row(15,<> {head("Seri No",3)}{cell(form.sokulen.seriNo)}{cell(form.takilan.seriNo)}{head("Değişim Faslı")}{cell("")}{cell("")}</>)}
-        {row(16,<> {head("İmal Yılı",3)}{cell(form.sokulen.imalYili)}{cell(form.takilan.imalYili)}{head("İŞLETME "+(form.degisimFasli==="İŞLETME"?"✓":"")+"　 YATIRIM "+(form.degisimFasli==="YATIRIM"?"✓":"") ,3)}</>)}
+        {row(16,<> {head("İmal Yılı",3)}{cell(form.sokulen.imalYili)}{cell(form.takilan.imalYili)}{head("İŞLETME "+(degisimFasli==="İŞLETME"?"✓":"")+"　 YATIRIM "+(degisimFasli==="YATIRIM"?"✓":"") ,3)}</>)}
         {row(17,<> {head("Gerilimi (OG/AG)",3)}{cell(form.sokulen.gerilim)}{cell(form.takilan.gerilim)}{head("Not: 30 yıl ve üzeri trafolar yatırım faslından değiştirilecektir.",3)}</>)}
         {row(18,<> {head("Gücü (KVA)",3)}{cell(form.sokulen.guc)}{cell(form.takilan.guc)}{cell("")}{cell("")}{cell("")}</>)}
         {row(19,<> {head("Bağlantı Grubu",3)}{cell(form.sokulen.baglantiGrubu)}{cell(form.takilan.baglantiGrubu)}{cell("")}{cell("")}{cell("")}</>)}
