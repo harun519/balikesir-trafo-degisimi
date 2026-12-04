@@ -2,6 +2,7 @@
 import VisualIcon,{NavigationLabel} from "./VisualIcon";
 import {normalizeTrafoRecord,MONTHS} from "./record-validation";
 import CentralPasswordChange from "./CentralPasswordChange";
+import TrafoDegisimRaporu from "./TrafoDegisimRaporu";
 
 import { ChangeEvent, FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -37,7 +38,7 @@ const ANALIZ_SAYFALARI = {
   "trafo-guc-analizi": {baslik:"Trafo Güç Analizi",aciklama:"Sökülen ve takılan trafo güçlerini karşılaştırın."},
 } as const;
 type AnalizSayfa = keyof typeof ANALIZ_SAYFALARI;
-type Sayfa = "dashboard" | "yeni" | "kayitlar" | "veri-kalite" | "yedekleme" | "loglar" | "markalar" | AnalizSayfa;
+type Sayfa = "dashboard" | "yeni" | "kayitlar" | "raporlar" | "veri-kalite" | "yedekleme" | "loglar" | "markalar" | AnalizSayfa;
 type TrafoMarkasi = { id:number; ad:string; aktif:boolean; sira:number; created_at?:string; updated_at?:string; };
 type KullaniciRolu = "admin" | "editor" | "viewer";
 type AuditLog = { id:number; table_name:string; record_id:number|null; action:"INSERT"|"UPDATE"|"DELETE"; user_id:string|null; user_email:string|null; old_data:Record<string,unknown>|null; new_data:Record<string,unknown>|null; created_at:string; };
@@ -489,7 +490,7 @@ async function kayitlariGetir(){
 
   function sayfayaGit(s:Sayfa){
     if((s==="loglar"||s==="markalar")&&!yonetici)return;
-    if(s==="yeni"&&!duzenleyebilir)return;
+    if((s==="yeni"||s==="raporlar")&&!duzenleyebilir)return;
     setSayfa(s);setMobilMenuAcik(false);window.scrollTo({top:0,behavior:"instant"});
   }
   function kayitListesineGit(f:ListeFiltreleri={}){
@@ -1659,6 +1660,8 @@ const filtrelenmisKayitlar=useMemo(()=>{
             </Panel>
           </div>}
 
+          {sayfa==="raporlar"&&duzenleyebilir&&session&&<TrafoDegisimRaporu supabase={supabase} kayitlar={kayitlar} userId={session.user.id} onBack={()=>sayfayaGit("kayitlar")}/>}
+
           {sayfa==="veri-kalite"&&<section className="dataQualityPage">
             <div className="dataQualityHeader mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><div className="text-[10px] font-black uppercase tracking-[.16em] text-amber-500">Kontrol Merkezi</div><h1 className="mt-1 text-2xl font-black text-slate-900">Veri Kalitesi</h1><p className="mt-1 text-sm text-slate-500">Sorunlu kayıt ve bulguları kayıt silmeden tespit edin.</p></div><button type="button" onClick={()=>sayfayaGit("kayitlar")} className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-600">Trafo Kayıtlarına Git →</button></div>
             <div className="dq-overview"><div><span>Kontrol edilecek kayıt</span><b>{veriKaliteMerkezi.kayitSorunlari.size}<small> / {kayitlar.length}</small></b></div><div><span>Toplam uyarı</span><b>{veriKaliteMerkezi.bulguToplami}</b></div><p>Bir kayıtta birden fazla uyarı olabilir. İncelemek için aşağıdaki kontrol başlıklarından birini seçin.</p></div>
@@ -1797,6 +1800,7 @@ function Nav({sayfa,duzenlenenId,formTemizle,git,bolumeGit,misafirModu,rol}:{say
   <div className="tv-nav-group"><div className="tv-nav-heading">SAHA İŞLEMLERİ</div>
   <MenuButonu aktif={sayfa==="kayitlar"} onClick={()=>git("kayitlar")}>📋 Trafo Kayıtları</MenuButonu>
   {duzenleyebilir&&<MenuButonu aktif={sayfa==="yeni"&&!duzenlenenId} onClick={()=>{formTemizle();git("yeni");}}>➕ Yeni Kayıt</MenuButonu>}
+  {duzenleyebilir&&<MenuButonu aktif={sayfa==="raporlar"} onClick={()=>git("raporlar")}>🧾 Trafo Değişim Formu</MenuButonu>}
   </div>
   <div className="tv-nav-group"><div className="tv-nav-heading">ANALİZLER</div>
   <MenuAlt aktif={sayfa==="neden-guc-analizi"} onClick={()=>bolumeGit("neden-guc-analizi")}>⚡ Neden × Güç Analizi</MenuAlt>
