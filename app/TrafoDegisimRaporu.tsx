@@ -52,6 +52,9 @@ type PostStatus = { sokulen: string; takilan: string; aciklama: string };
 type ReportForm = {
   raporTarihi: string;
   raporNo: string;
+  degisimTarihi: string;
+  trafoId: string;
+  sistemDegisimNedeni: string;
   isletmeMudurlugu: string;
   isletmeSefligi: string;
   il: string;
@@ -129,6 +132,9 @@ function baseForm(record: TransformerRecord): ReportForm {
   return {
     raporTarihi: today(),
     raporNo: "",
+    degisimTarihi: record.tarih || today(),
+    trafoId: record.trafo_id || "",
+    sistemDegisimNedeni: record.degisim_nedeni || "",
     isletmeMudurlugu: "",
     isletmeSefligi: "",
     il: "BALIKESİR",
@@ -212,12 +218,13 @@ function formatDate(v: string) {
 }
 
 export default function TrafoDegisimRaporu({
-  supabase, kayitlar, userId, onBack,
+  supabase, kayitlar, userId, onBack, onCreated,
 }: {
   supabase: any;
   kayitlar: TransformerRecord[];
   userId: string;
   onBack: () => void;
+  onCreated: (recordId: number) => Promise<void> | void;
 }) {
   const [recordId, setRecordId] = useState("");
   const [form, setForm] = useState<ReportForm | null>(null);
@@ -234,6 +241,11 @@ export default function TrafoDegisimRaporu({
     setMesaj("");
     setHata("");
     setKayitDurumu("");
+    if (id === "__new__") {
+      setForm(baseForm({ id: 0 }));
+      setKayitDurumu("Yeni değişim · Boş form hazır. Kaydedince ana trafo kayıtlarına eklenecek.");
+      return;
+    }
     const secilen = kayitlar.find(item => String(item.id) === id);
     if (!secilen) { setForm(null); return; }
     const ilkForm = baseForm(secilen);
@@ -260,10 +272,10 @@ export default function TrafoDegisimRaporu({
   }
 
   useEffect(() => {
-    if (!recordId && kayitlar.length) void kayitSec(String(kayitlar[0].id));
-    // İlk kayıt yüklenir; kullanıcının sonraki seçimleri effect tarafından değiştirilmez.
+    void kayitSec("__new__");
+    // Form ilk açılışta yeni değişim hazırlama modunda başlar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kayitlar.length]);
+  }, []);
 
   function patch<K extends keyof ReportForm>(key: K, next: ReportForm[K]) {
     setForm(old => old ? { ...old, [key]: next } : old);
@@ -287,24 +299,80 @@ export default function TrafoDegisimRaporu({
   }
 
   async function kaydet() {
-    if (!form || !kayit) return;
+    if (!form) return;
     setKaydediliyor(true);
     setHata("");
     setMesaj("");
     try {
-      const { data: existing, error: readError } = await supabase
-        .from("trafo_degisim_raporlari")
-        .select("record_id")
-        .eq("record_id", kayit.id)
-        .maybeSingle();
-      if (readError) throw readError;
       const payload = { form_data: form, updated_at: new Date().toISOString() };
-      const result = existing
-        ? await supabase.from("trafo_degisim_raporlari").update(payload).eq("record_id", kayit.id)
-        : await supabase.from("trafo_degisim_raporlari").insert({ record_id: kayit.id, created_by: userId, ...payload });
-      if (result.error) throw result.error;
-      setKayitDurumu("Son kaydetme: " + new Date().toLocaleString("tr-TR"));
-      setMesaj("Form başarıyla kaydedildi.");
+      if (kayit) {
+        const { data: existing, error: readError } = await supabase
+          .from("trafo_degisim_raporlari")
+          .select("id")
+          .eq("record_id", kayit.id)
+          .maybeSingle();
+        if (readError) throw readError;
+        const result = existing
+          ? await supabase.from("trafo_degisim_raporlari").update(payload).eq("id", existing.id)
+          : await supabase.from("trafo_degisim_raporlari").insert({ record_id: kayit.id, created_by: userId, ...payload });
+        if (result.error) throw result.error;
+        setKayitDurumu("Son kaydetme: " + new Date().toLocaleString("tr-TR"));
+        setMesaj("Form mevcut trafo değişim kaydına kaydedildi.");
+        return;
+      }
+
+      if (recordId !== "__new__") throw new Error("Önce yeni değişim hazırlama modunu veya mevcut bir trafo kaydını seçin.");
+      const eksikler: string[] = [];
+      if (!form.degisimTarihi) eksikler.push("Değişim tarihi");
+      if (!form.ilce.trim()) eksikler.push("İlçe");
+      if (!form.trafoId.trim() && !form.trafoBolgeNo.trim() && !form.trafoBolgeAdi.trim()) eksikler.push("Trafo ID / Lokasyon ID / TR");
+      if (!form.sistemDegisimNedeni) eksikler.push("Sistemdeki değişim sınıfı");
+      if (eksikler.length) throw new Error("Yeni değişim için zorunlu alanlar: " + eksikler.join(", "));
+
+      const recordData = {
+        tarih: form.degisimTarihi,
+        ilce: form.ilce,
+        mahalle: form.mahalle || null,
+        tr: form.trafoBolgeAdi || null,
+        lokasyon_id: form.trafoBolgeNo || null,
+        trafo_id: form.trafoId || null,
+        trafo_tipi: form.montajYeri || null,
+        sokulen_gucu: form.sokulen.guc || null,
+        sokulen_gerilim: form.sokulen.gerilim || null,
+        sokulen_markasi: form.sokulen.marka || null,
+        sokulen_seri_no: form.sokulen.seriNo || null,
+        sokulen_imal_yili: form.sokulen.imalYili || null,
+        sokulen_trafo_tipi: form.sokulen.tipi || null,
+        sokulen_tamir_yili: form.sokulen.tamirTarihi || null,
+        sokulen_tamir_firmasi: form.sokulen.tamirFirmasi || null,
+        takilan_gucu: form.takilan.guc || null,
+        takilan_gerilim: form.takilan.gerilim || null,
+        takilan_markasi: form.takilan.marka || null,
+        takilan_seri_no: form.takilan.seriNo || null,
+        takilan_imal_yili: form.takilan.imalYili || null,
+        takilan_trafo_tipi: form.takilan.tipi || null,
+        takilan_tamir_yili: form.takilan.tamirTarihi || null,
+        takilan_tamir_firmasi: form.takilan.tamirFirmasi || null,
+        degisim_nedeni: form.sistemDegisimNedeni,
+        aciklama: [
+          form.degisimNedenleri.length ? "Form değişim nedenleri: " + form.degisimNedenleri.join(", ") : "",
+          form.digerNeden ? "Diğer neden: " + form.digerNeden : "",
+          form.muhtemelNeden ? "Muhtemel arıza nedeni: " + form.muhtemelNeden : "",
+        ].filter(Boolean).join("\n") || null,
+      };
+      const { data: newRecordId, error: createError } = await supabase.rpc("trafo_create_from_report2026", { record_data: recordData });
+      if (createError) throw createError;
+      const createdId = Number(newRecordId);
+      if (!Number.isSafeInteger(createdId) || createdId <= 0) throw new Error("Yeni kayıt oluşturuldu ancak kayıt numarası alınamadı. Kayıtlar sayfasından kontrol edin.");
+      const { error: reportError } = await supabase.from("trafo_degisim_raporlari").insert({
+        record_id: createdId,
+        created_by: userId,
+        ...payload,
+      });
+      if (reportError) throw new Error("Yeni değişim #" + createdId + " oluşturuldu; ancak ayrıntılı form kaydedilemedi: " + reportError.message);
+      setKayitDurumu("Yeni değişim #" + createdId + " oluşturuldu ve form kaydedildi.");
+      setMesaj("Yeni trafo değişim kaydı ve raporu başarıyla oluşturuldu.");
+      await onCreated(createdId);
     } catch (e: any) {
       setHata("Form kaydedilemedi: " + (e?.message || "Bilinmeyen hata"));
     } finally {
@@ -313,19 +381,10 @@ export default function TrafoDegisimRaporu({
   }
 
   function sifirla() {
-    if (!kayit) return;
-    if (!window.confirm("Formdaki değişiklikler silinip temel bilgiler yeniden yüklensin mi?")) return;
-    setForm(baseForm(kayit));
-    setMesaj("Form temel trafo kayıt bilgileriyle sıfırlandı. Kalıcı olması için Kaydet'e basın.");
+    if (!window.confirm("Formdaki değişiklikler silinip başlangıç bilgileri yeniden yüklensin mi?")) return;
+    setForm(baseForm(kayit || { id: 0 }));
+    setMesaj(kayit ? "Form temel trafo kayıt bilgileriyle sıfırlandı." : "Boş yeni değişim formu sıfırlandı.");
     setHata("");
-  }
-
-  if (!kayitlar.length) {
-    return <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
-      <h1 className="text-xl font-black text-slate-900">OG / AG Trafo Değişim / Montaj Raporu</h1>
-      <p className="mt-2 text-sm text-slate-700">Rapor oluşturabilmek için önce Trafo Kayıtları bölümünden <b>Verileri Güncelle</b> işlemini yapın. Form, seçilen trafo kaydının bilgilerini otomatik aktarır.</p>
-      <button type="button" onClick={onBack} className="mt-4 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700">← Geri dön</button>
-    </section>;
   }
 
   return <div className="trafo-report-module">
@@ -334,36 +393,37 @@ export default function TrafoDegisimRaporu({
         <div>
           <div className="text-[10px] font-black uppercase tracking-[.18em] text-blue-600">Saha işlemleri · Form girişi</div>
           <h1 className="mt-1 text-2xl font-black text-slate-900">OG / AG Trafo Değişim / Montaj Raporu</h1>
-          <p className="mt-1 text-sm text-slate-500">Excel formunu uygulama içinden doldurun, kaydedin ve PDF olarak yazdırın.</p>
+          <p className="mt-1 text-sm text-slate-500">Yeni değişimi sıfırdan oluşturun veya mevcut bir trafo kaydına rapor ekleyin.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={onBack} className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-600">← Geri</button>
           <button type="button" onClick={sifirla} disabled={!form || yukleniyor} className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-bold text-amber-800 disabled:opacity-50">Temel Bilgileri Yenile</button>
           <button type="button" onClick={() => window.print()} disabled={!form || yukleniyor} className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-black text-blue-700 disabled:opacity-50">PDF / Yazdır</button>
-          <button type="button" onClick={kaydet} disabled={!form || !kayit || yukleniyor || kaydediliyor} className="rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-black text-white shadow-sm hover:bg-blue-800 disabled:opacity-50">{kaydediliyor ? "Kaydediliyor…" : "Formu Kaydet"}</button>
+          <button type="button" onClick={kaydet} disabled={!form || (recordId !== "__new__" && !kayit) || yukleniyor || kaydediliyor} className="rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-black text-white shadow-sm hover:bg-blue-800 disabled:opacity-50">{kaydediliyor ? "Kaydediliyor…" : recordId === "__new__" ? "Yeni Değişimi Oluştur" : "Formu Kaydet"}</button>
         </div>
       </div>
 
       <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold text-slate-600">Rapor hangi trafo kaydına bağlı?</span>
+            <span className="mb-1.5 block text-xs font-bold text-slate-600">Form türü / bağlanacağı trafo kaydı</span>
             <select value={recordId} onChange={e => void kayitSec(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-blue-500">
-              <option value="">Trafo kaydı seçin</option>
+              <option value="__new__">➕ Yeni trafo değişimi hazırla (boş form)</option>
               {kayitlar.map(item => <option key={item.id} value={String(item.id)}>{(item.ilce || "İlçe yok") + " / " + (item.mahalle || "Mahalle yok") + " · " + (item.trafo_id || item.tr || ("Kayıt #" + item.id)) + " · " + (item.tarih || "Tarih yok")}</option>)}
             </select>
           </label>
-          <div className="text-xs text-slate-500 md:max-w-[360px]">{kayitDurumu || "Trafo kaydı seçildiğinde mevcut rapor aranır; yoksa kayıt bilgileri forma aktarılır."}</div>
+          <div className="text-xs text-slate-500 md:max-w-[360px]">{kayitDurumu || "Yeni değişim için boş formu doldurun; mevcut değişim için listeden kayıt seçin."}</div>
         </div>
         {yukleniyor && <p className="mt-3 text-xs font-semibold text-blue-700">Form bilgileri yükleniyor…</p>}
         {hata && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{hata}</p>}
         {mesaj && <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">{mesaj}</p>}
       </div>
 
-      {!form || !kayit ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Devam etmek için bir trafo kaydı seçin.</div> : <>
+      {!form || (recordId !== "__new__" && !kayit) ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Form hazırlanıyor; mevcut bir kayıt seçin veya yeni değişim modunu açın.</div> : <>
         <Section title="1 · Rapor ve işletme bilgileri" subtitle="Form üst başlığındaki kayıt bilgileri">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Field label="Rapor Tarihi" type="date" value={form.raporTarihi} onChange={v => patch("raporTarihi", v)}/>
+            <Field label="Değişim Tarihi *" type="date" value={form.degisimTarihi} onChange={v => patch("degisimTarihi", v)}/>
             <Field label="Rapor Tarihi ve No.su" value={form.raporNo} onChange={v => patch("raporNo", v)}/>
             <Field label="İşletme Müdürlüğü" value={form.isletmeMudurlugu} onChange={v => patch("isletmeMudurlugu", v)}/>
             <Field label="İşletme Şefliği" value={form.isletmeSefligi} onChange={v => patch("isletmeSefligi", v)}/>
@@ -378,12 +438,14 @@ export default function TrafoDegisimRaporu({
             <Field label="Mahallesi" value={form.mahalle} onChange={v => patch("mahalle", v)}/>
             <Field label="Köyü" value={form.koy} onChange={v => patch("koy", v)}/>
             <Field label="Trafo Bölge Adı / TR" value={form.trafoBolgeAdi} onChange={v => patch("trafoBolgeAdi", v)}/>
+            <Field label="Trafo ID" value={form.trafoId} onChange={v => patch("trafoId", v)}/>
             <Field label="Trafo Bölge No / Lokasyon ID" value={form.trafoBolgeNo} onChange={v => patch("trafoBolgeNo", v)}/>
             <SelectField label="Montaj yeri" value={form.montajYeri} onChange={v => patch("montajYeri", v)} options={["BİNA","DİREK"]}/>
           </div>
         </Section>
 
-        <Section title="3 · Trafo değişim nedeni" subtitle="Excel formundaki neden seçenekleri">
+        <Section title="3 · Trafo değişim nedeni" subtitle="Formdaki nedenler ve ana kayıt ekranındaki sınıflandırma birlikte tutulur.">
+          <div className="mb-3 max-w-xl"><SelectField label="Uygulamadaki değişim sınıfı *" value={form.sistemDegisimNedeni} onChange={v => patch("sistemDegisimNedeni", v)} options={["","ARIZA","DÖNÜŞÜM","GÜÇ DEĞİŞİMİ","TRAFO İPTAL","YATIRIM","YENİ TESİS","ARIZA RİSKİ","KISMİ ARIZALI"]}/></div>
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {["Yanık","Kısmi Arızalı","Arıza Riski/İhtimali","Güç Değişimi","Yeni Montaj","Diğer"].map(reason => <label key={reason} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-semibold text-slate-700">
               <input type="checkbox" checked={form.degisimNedenleri.includes(reason)} onChange={e => patch("degisimNedenleri", e.target.checked ? [...form.degisimNedenleri, reason] : form.degisimNedenleri.filter(x => x !== reason))} className="h-4 w-4 accent-blue-700"/>
@@ -463,7 +525,7 @@ export default function TrafoDegisimRaporu({
       </>}
     </div>
 
-    {form && kayit && <PrintableReport record={kayit} form={form}/>}
+    {form && <PrintableReport record={kayit} form={form}/>} 
   </div>;
 }
 
