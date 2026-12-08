@@ -695,7 +695,7 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
         {row(24,<>{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
         {row(25,<>{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
         {row(26,<> {head("TRAFO POSTASININ MEVCUT DURUMU:",5)}{head("Sökülen")}{head("Takılan")}{head("Açıklama")}</>, "tr-section")}
-        {row(27,<> {head("AG Dağıtım Panosu Gücü (KVA)",5)}{cell(form.posta.agPanoGucu?.sokulen || form.sokulen.guc)}{cell(form.posta.agPanoGucu?.takilan || form.takilan.guc)}{cell(form.posta.agPanoGucu?.aciklama)}</>)}
+        {row(27,<> {head("AG Dağıtım Panosu Gücü (KVA)",5)}{cell(form.posta.agPanoGucu?.sokulen)}{cell(form.posta.agPanoGucu?.takilan)}{cell(form.posta.agPanoGucu?.aciklama)}</>)}
         {row(28,<> {head("Trafo AG (Sekonder) Nominal Akımı (A)",5)}{cell(form.posta.sekonderAkimi?.sokulen)}{cell(form.posta.sekonderAkimi?.takilan)}{cell(form.posta.sekonderAkimi?.aciklama)}</>)}
         {row(29,<> {head("Pano Giriş Term.Many.Oto. Şalter Nominal Akımı (A)",5)}{cell(form.posta.panoSalterAkimi?.sokulen)}{cell(form.posta.panoSalterAkimi?.takilan)}{cell(form.posta.panoSalterAkimi?.aciklama)}</>)}
         {row(30,<> {head("Pano Giriş AG (R,S,T) Faz Akımları",3)}{head("Puant Akımları (A)",2)}{cell(form.posta.puantAkimi?.sokulen)}{cell(form.posta.puantAkimi?.takilan)}{cell(form.posta.puantAkimi?.aciklama)}</>)}
