@@ -565,7 +565,7 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
 .tr-excel-template .tr-reason-empty{display:inline-block!important;width:9px!important;height:9px!important;border:1px solid #333!important;vertical-align:middle!important;box-sizing:border-box!important}
 .tr-excel-template .tr-signature-outer>td{border:0!important;padding:1mm 0 0!important}
 .tr-excel-template .tr-signature-wrap{width:100%!important;border:0!important;padding:0!important;vertical-align:top!important}
-.tr-excel-template .tr-signature-excel{width:100%!important;margin:0!important;border-collapse:collapse!important;border-spacing:0!important;table-layout:fixed!important}
+.tr-excel-template .tr-signature-excel{width:100%!important;margin:0!important;border-collapse:collapse!important;border-spacing:0!important;table-layout:fixed!important;border-radius:0!important;overflow:visible!important}
 .tr-excel-template .tr-signature-excel th,.tr-excel-template .tr-signature-excel td{border:1px solid #111!important;outline:0!important}
 .tr-excel-template .tr-signature-excel .tr-signature-head th{border-top:1.5px solid #111!important;border-bottom:1.5px solid #111!important}
 .tr-excel-template .tr-signature-excel .tr-signature-sign th,.tr-excel-template .tr-signature-excel .tr-signature-sign td{border-bottom:1.5px solid #111!important}
