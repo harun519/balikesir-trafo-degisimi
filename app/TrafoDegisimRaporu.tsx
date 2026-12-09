@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { HTMLInputTypeAttribute, ReactNode } from "react";
 import { normalizeTrafoRecord } from "./record-validation";
 
@@ -272,6 +272,9 @@ export default function TrafoDegisimRaporu({
   onBack: () => void;
   onSaved: (recordId: number, created: boolean) => Promise<void> | void;
 }) {
+  const previewRef = useRef<HTMLDialogElement>(null);
+  const previewTitleId = useId();
+  const [previewZoom, setPreviewZoom] = useState(100);
   const [recordId, setRecordId] = useState("");
   const [form, setForm] = useState<ReportForm | null>(null);
   const [kayitliForm, setKayitliForm] = useState<ReportForm | null>(null);
@@ -469,7 +472,7 @@ export default function TrafoDegisimRaporu({
           <button type="button" onClick={onBack} className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-600">← Geri</button>
           <button type="button" onClick={sifirla} disabled={!form || yukleniyor} className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-bold text-amber-800 disabled:opacity-50">Temel Bilgileri Yenile</button>
           {recordId === "__new__" && <button type="button" onClick={taslagiSil} disabled={!form || yukleniyor} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-600 disabled:opacity-50">Taslağı Sil</button>}
-          <button type="button" onClick={() => window.print()} disabled={!form || yukleniyor} className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-black text-blue-700 disabled:opacity-50">PDF / Yazdır</button>
+          <button type="button" onClick={() => previewRef.current?.showModal()} disabled={!form || yukleniyor} className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-black text-blue-700 disabled:opacity-50">PDF Önizleme</button>
           <button type="button" onClick={kaydet} disabled={!form || (recordId !== "__new__" && !kayit) || yukleniyor || kaydediliyor} className="rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-black text-white shadow-sm hover:bg-blue-800 disabled:opacity-50">{kaydediliyor ? "Kaydediliyor…" : recordId === "__new__" ? "Yeni Değişimi Oluştur" : "Formu Kaydet"}</button>
         </div>
       </div>
@@ -590,13 +593,35 @@ export default function TrafoDegisimRaporu({
         </Section>
 
         <div className="flex flex-wrap justify-end gap-2 rounded-2xl border border-slate-200 bg-white p-4">
-          <button type="button" onClick={() => window.print()} className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-black text-blue-700">PDF / Yazdır</button>
+          <button type="button" onClick={() => previewRef.current?.showModal()} disabled={yukleniyor} className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-black text-blue-700 disabled:opacity-50">PDF Önizleme</button>
           <button type="button" onClick={kaydet} disabled={kaydediliyor || yukleniyor} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-black text-white disabled:opacity-50">{kaydediliyor ? "Kaydediliyor…" : recordId === "__new__" ? "Yeni Değişimi Oluştur" : "Formu Kaydet"}</button>
         </div>
       </>}
     </div>
 
-    {form && <PrintableReport record={kayit} form={form}/>} 
+    {form && <PrintableReport form={form}/>}
+    <dialog ref={previewRef} aria-labelledby={previewTitleId} className="trafo-report-preview m-auto w-[calc(100%_-_1rem)] max-w-6xl overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl backdrop:bg-slate-950/60">
+      <div className="flex max-h-[90dvh] flex-col">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-6">
+          <h2 id={previewTitleId} className="text-base font-black">PDF Önizleme</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              Yakınlaştırma
+              <select value={previewZoom} onChange={e => setPreviewZoom(Number(e.target.value))} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm">
+                {[75, 100, 125, 150, 200].map(zoom => <option key={zoom} value={zoom}>%{zoom}</option>)}
+              </select>
+            </label>
+            <button type="button" onClick={() => previewRef.current?.close()} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold">Kapat</button>
+            <button type="button" onClick={() => window.print()} className="rounded-lg bg-blue-700 px-3 py-2 text-sm font-bold text-white">PDF / Yazdır</button>
+          </div>
+        </header>
+        <div tabIndex={0} aria-label="Rapor sayfası" className="min-h-0 overflow-auto bg-slate-100 p-3 sm:p-6">
+          {form && <div className="mx-auto box-border min-h-[297mm] w-[210mm] bg-white px-[9mm] pt-[8mm] pb-[7mm] shadow-md" style={{ zoom: previewZoom / 100 }}>
+            <PrintableReport form={form} preview/>
+          </div>}
+        </div>
+      </div>
+    </dialog>
   </div>;
 }
 
@@ -658,7 +683,7 @@ function TransformerEditor({ title, tone, value: data, onChange }: { title: stri
   </div>;
 }
 
-function PrintableReport({ record, form }: { record: TransformerRecord | null; form: ReportForm }) {
+function PrintableReport({ form, preview = false }: { form: ReportForm; preview?: boolean }) {
   const cell = (v: unknown, span = 1, cls = "") => <td colSpan={span} className={cls}>{v === null || v === undefined ? "" : String(v)}</td>;
   const head = (v: ReactNode, span = 1) => <th colSpan={span}>{v}</th>;
   const reason = (name: string) => form.degisimNedenleri.some(x => x.toLocaleUpperCase("tr-TR").includes(name))
@@ -666,7 +691,7 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
     : <span className="tr-reason-empty"/>;
   const reasonLabel = (label: string, name: string) => <span className="tr-reason-option"><span>{label}:</span>{reason(name)}</span>;
   const row = (n: number, children: ReactNode, cls = "") => <tr key={n} className={cls}>{children}</tr>;
-  return <div className="trafo-report-print">
+  return <div className={preview ? undefined : "trafo-report-print"}>
     <table className="tr-excel-template">
       <colgroup>{[15.7,18.3,15.7,17.1,18.1,19,19,15.7].map((w,i)=><col key={i} style={{width:(w/138.69*100)+"%"}}/>)}</colgroup>
       <tbody>

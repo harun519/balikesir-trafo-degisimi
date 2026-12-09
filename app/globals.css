@@ -485,22 +485,23 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
   body *{visibility:hidden!important}
   .trafo-report-print,.trafo-report-print *{visibility:visible!important}
   .trafo-report-print{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;padding:8mm 9mm 7mm!important;box-sizing:border-box!important;margin:0!important;background:#fff!important;color:#111!important;font-family:Arial,Helvetica,sans-serif!important}
-  .trafo-report-screen{display:none!important}
-  .tr-excel-template{width:100%!important;height:auto!important;max-height:none!important;font-size:8px!important;line-height:1.2!important;page-break-inside:avoid!important;table-layout:fixed!important}
-  .tr-excel-template td,.tr-excel-template th{padding:2.1px 3px!important;border:.55pt solid #333!important;vertical-align:middle!important}
-  .tr-excel-template .tr-title{font-size:11px!important;height:6mm!important}
-  .tr-excel-template .tr-section{font-size:7.8px!important}
-  .tr-excel-template tr:nth-child(6) th{font-size:6.8px!important}
-  .tr-excel-template tr:nth-child(9) th{font-size:6.4px!important}
-  .tr-excel-template tr:nth-child(14),.tr-excel-template tr:nth-child(15),.tr-excel-template tr:nth-child(16),.tr-excel-template tr:nth-child(17),.tr-excel-template tr:nth-child(18),.tr-excel-template tr:nth-child(19),.tr-excel-template tr:nth-child(20),.tr-excel-template tr:nth-child(21),.tr-excel-template tr:nth-child(22),.tr-excel-template tr:nth-child(23){height:5mm!important}
-  .tr-excel-template tr{break-inside:avoid!important;page-break-inside:avoid!important}
-  .tr-excel-template .tr-signature-row>td{padding:2.1px 3px!important}
-  .tr-excel-template .tr-signature-sign td{height:9.5mm!important}
-  .tr-excel-template .tr-excel-note-cell{padding:2px 3px!important;vertical-align:top!important}
-
-  .tr-excel-template thead{display:table-header-group}
-  .tr-excel-template tfoot{display:table-footer-group}
+  .trafo-report-screen,.trafo-report-preview{display:none!important}
 }
+
+.tr-excel-template{width:100%!important;height:auto!important;max-height:none!important;font-size:8px!important;line-height:1.2!important;page-break-inside:avoid!important;table-layout:fixed!important}
+.tr-excel-template td,.tr-excel-template th{padding:2.1px 3px!important;border:.55pt solid #333!important;vertical-align:middle!important}
+.tr-excel-template .tr-title{font-size:11px!important;height:6mm!important}
+.tr-excel-template .tr-section{font-size:7.8px!important}
+.tr-excel-template tr:nth-child(6) th{font-size:6.8px!important}
+.tr-excel-template tr:nth-child(9) th{font-size:6.4px!important}
+.tr-excel-template tr:nth-child(14),.tr-excel-template tr:nth-child(15),.tr-excel-template tr:nth-child(16),.tr-excel-template tr:nth-child(17),.tr-excel-template tr:nth-child(18),.tr-excel-template tr:nth-child(19),.tr-excel-template tr:nth-child(20),.tr-excel-template tr:nth-child(21),.tr-excel-template tr:nth-child(22),.tr-excel-template tr:nth-child(23){height:5mm!important}
+.tr-excel-template tr{break-inside:avoid!important;page-break-inside:avoid!important}
+.tr-excel-template .tr-signature-row>td{padding:2.1px 3px!important}
+.tr-excel-template .tr-signature-sign td{height:9.5mm!important}
+.tr-excel-template .tr-excel-note-cell{padding:2px 3px!important;vertical-align:top!important}
+
+.tr-excel-template thead{display:table-header-group}
+.tr-excel-template tfoot{display:table-footer-group}
 
 
 /* Signature section: contiguous 8-column Excel grid, no phantom spacer columns. */
@@ -511,10 +512,8 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
 .tr-excel-template .tr-signature-row:not(.tr-signature-head) td{text-align:left!important;font-weight:400!important}
 .tr-excel-template .tr-signature-row{height:5.3mm!important}
 .tr-excel-template .tr-signature-sign,.tr-excel-template .tr-signature-sign>td{height:10mm!important}
-@media print{
- .tr-excel-template .tr-signature-row{height:5.3mm!important}
- .tr-excel-template .tr-signature-sign,.tr-excel-template .tr-signature-sign>td{height:10mm!important}
-}
+.tr-excel-template .tr-signature-row{height:5.3mm!important}
+.tr-excel-template .tr-signature-sign,.tr-excel-template .tr-signature-sign>td{height:10mm!important}
 
 /* Match the workbook's separated signature panels, not a single 8-column grid. */
 .tr-excel-template .tr-signature-outer>td,
@@ -532,14 +531,12 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
 .tr-excel-template .tr-signature-control tr:last-child td,
 .tr-excel-template .tr-signature-approval tr:last-child th{height:10mm!important}
 .tr-excel-template .tr-signature-note{font-size:6.5px!important;vertical-align:top!important;text-align:left!important}
-@media print{
- .tr-excel-template .tr-signature-layout{grid-template-columns:24% 34% 28%!important;column-gap:7%!important}
- .tr-excel-template .tr-signature-block th,
- .tr-excel-template .tr-signature-block td{height:5.4mm!important;padding:1.5px 3px!important}
- .tr-excel-template .tr-signature-author tr:last-child td,
- .tr-excel-template .tr-signature-control tr:last-child td,
- .tr-excel-template .tr-signature-approval tr:last-child th{height:10mm!important}
-}
+.tr-excel-template .tr-signature-layout{grid-template-columns:24% 34% 28%!important;column-gap:7%!important}
+.tr-excel-template .tr-signature-block th,
+.tr-excel-template .tr-signature-block td{height:5.4mm!important;padding:1.5px 3px!important}
+.tr-excel-template .tr-signature-author tr:last-child td,
+.tr-excel-template .tr-signature-control tr:last-child td,
+.tr-excel-template .tr-signature-approval tr:last-child th{height:10mm!important}
 
 /* Print report signature: one continuous workbook-style cell grid, no floating sub-tables. */
 .tr-excel-template .tr-signature-wrap{border:0!important;padding:0!important;vertical-align:top!important}
@@ -552,12 +549,10 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
 .tr-excel-template .tr-signature-excel .tr-signature-sign th,
 .tr-excel-template .tr-signature-excel .tr-signature-sign td{height:13mm!important}
 .tr-excel-template .tr-signature-excel .tr-signature-note{vertical-align:top!important;text-align:left!important;font-size:6.5px!important}
-@media print{
- .tr-excel-template .tr-signature-excel th,
- .tr-excel-template .tr-signature-excel td{height:6mm!important;padding:2px 3px!important}
- .tr-excel-template .tr-signature-excel .tr-signature-sign th,
- .tr-excel-template .tr-signature-excel .tr-signature-sign td{height:13mm!important}
-}
+.tr-excel-template .tr-signature-excel th,
+.tr-excel-template .tr-signature-excel td{height:6mm!important;padding:2px 3px!important}
+.tr-excel-template .tr-signature-excel .tr-signature-sign th,
+.tr-excel-template .tr-signature-excel .tr-signature-sign td{height:13mm!important}
 
 /* Improve signature borders and change reason marks in print. */
 .tr-excel-template .tr-reason-option{display:inline-flex!important;align-items:center!important;gap:3px!important;white-space:nowrap!important}
@@ -569,9 +564,7 @@ main .space-y-6>:not([hidden])~:not([hidden]){margin-top:1.25rem!important}
 .tr-excel-template .tr-signature-excel th,.tr-excel-template .tr-signature-excel td{border:1px solid #111!important;outline:0!important}
 .tr-excel-template .tr-signature-excel .tr-signature-head th{border-top:1.5px solid #111!important;border-bottom:1.5px solid #111!important}
 .tr-excel-template .tr-signature-excel .tr-signature-sign th,.tr-excel-template .tr-signature-excel .tr-signature-sign td{border-bottom:1.5px solid #111!important}
-@media print{
- .tr-excel-template .tr-reason-check{font-size:13px!important;font-weight:900!important}
- .tr-excel-template .tr-signature-excel th,.tr-excel-template .tr-signature-excel td{border:.8pt solid #111!important}
- .tr-excel-template .tr-signature-excel .tr-signature-head th{border-top:1.2pt solid #111!important;border-bottom:1.2pt solid #111!important}
- .tr-excel-template .tr-signature-excel .tr-signature-sign th,.tr-excel-template .tr-signature-excel .tr-signature-sign td{border-bottom:1.2pt solid #111!important}
-}
+.tr-excel-template .tr-reason-check{font-size:13px!important;font-weight:900!important}
+.tr-excel-template .tr-signature-excel th,.tr-excel-template .tr-signature-excel td{border:.8pt solid #111!important}
+.tr-excel-template .tr-signature-excel .tr-signature-head th{border-top:1.2pt solid #111!important;border-bottom:1.2pt solid #111!important}
+.tr-excel-template .tr-signature-excel .tr-signature-sign th,.tr-excel-template .tr-signature-excel .tr-signature-sign td{border-bottom:1.2pt solid #111!important}
