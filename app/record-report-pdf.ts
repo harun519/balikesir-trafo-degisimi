@@ -4,7 +4,7 @@ function jpegBytes(canvas: HTMLCanvasElement): Uint8Array<ArrayBuffer> {
   const raw = atob(canvas.toDataURL('image/jpeg', 0.94).split(',')[1]);
   return Uint8Array.from(raw, c => c.charCodeAt(0));
 }
-function imagePdf(images: Uint8Array<ArrayBuffer>[], width: number, height: number): Blob {
+function imagePdf(images: Uint8Array<ArrayBuffer>[], width: number, height: number, portrait = false): Blob {
   const enc = new TextEncoder();
   const bytes = (s: string) => enc.encode(s);
   const join = (parts: Uint8Array<ArrayBuffer>[]) => {
@@ -18,8 +18,13 @@ function imagePdf(images: Uint8Array<ArrayBuffer>[], width: number, height: numb
   objects[2] = bytes(`<< /Type /Pages /Kids [${images.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] /Count ${images.length} >>`);
   images.forEach((jpeg, i) => {
     const page = 3 + i * 3, image = page + 1, stream = page + 2;
-    const command = 'q\n842 0 0 595 0 0 cm\n/Im0 Do\nQ\n';
-    objects[page] = bytes(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 ${image} 0 R >> >> /Contents ${stream} 0 R >>`);
+    const pageWidth = portrait ? 595 : 842;
+    const pageHeight = portrait ? 842 : 595;
+    const scale = Math.min(pageWidth / width, pageHeight / height);
+    const w = portrait ? width * scale : pageWidth;
+    const h = portrait ? height * scale : pageHeight;
+    const command = `q\n${w.toFixed(3)} 0 0 ${h.toFixed(3)} ${((pageWidth - w) / 2).toFixed(3)} ${(pageHeight - h).toFixed(3)} cm\n/Im0 Do\nQ\n`;
+    objects[page] = bytes(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 ${image} 0 R >> >> /Contents ${stream} 0 R >>`);
     objects[image] = join([bytes(`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`), jpeg, bytes('\nendstream')]);
     objects[stream] = bytes(`<< /Length ${bytes(command).length} >>\nstream\n${command}endstream`);
   });
@@ -107,7 +112,26 @@ export function saveRecordReportPdf(columns: ReportColumn[], rows: unknown[][]):
     }
   });
   finishPage();
-  const blob = imagePdf(images, W, H), url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = `Balikesir_Trafo_Degisim_${new Date().toISOString().slice(0, 10)}.pdf`;
+  downloadPdf(imagePdf(images, W, H), `Balikesir_Trafo_Degisim_${new Date().toISOString().slice(0, 10)}.pdf`);
+}
+function downloadPdf(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+
+export async function saveTrafoFormPdf(page: HTMLElement, filename: string) {
+  const { default: renderCanvas } = await import('html2canvas-pro');
+  const canvas = await renderCanvas(page, {
+    backgroundColor: '#ffffff',
+    scale: 3,
+    logging: false,
+    onclone: (_document, copy) => {
+      copy.style.zoom = '1';
+      copy.style.boxShadow = 'none';
+    },
+  });
+  if (!canvas.width || !canvas.height) throw new Error('PDF sayfası oluşturulamadı.');
+  downloadPdf(imagePdf([jpegBytes(canvas)], canvas.width, canvas.height, true), filename);
 }

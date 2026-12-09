@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { HTMLInputTypeAttribute, ReactNode } from "react";
+import { saveTrafoFormPdf } from "./record-report-pdf";
 import { normalizeTrafoRecord } from "./record-validation";
 
 type TransformerRecord = {
@@ -273,6 +274,9 @@ export default function TrafoDegisimRaporu({
   onSaved: (recordId: number, created: boolean) => Promise<void> | void;
 }) {
   const previewRef = useRef<HTMLDialogElement>(null);
+  const previewPageRef = useRef<HTMLDivElement>(null);
+  const [pdfIndiriliyor, setPdfIndiriliyor] = useState(false);
+  const [pdfHata, setPdfHata] = useState("");
   const previewTitleId = useId();
   const [previewZoom, setPreviewZoom] = useState(100);
   const [recordId, setRecordId] = useState("");
@@ -453,6 +457,21 @@ export default function TrafoDegisimRaporu({
     }
   }
 
+  async function pdfIndir() {
+    const page = previewPageRef.current;
+    if (!form || !page || pdfIndiriliyor) return;
+    setPdfIndiriliyor(true);
+    setPdfHata("");
+    try {
+      const name = (form.trafoBolgeAdi || form.trafoId || form.degisimTarihi || "Rapor").replace(/[^\p{L}\p{N}_-]+/gu, "_");
+      await saveTrafoFormPdf(page, `Trafo_Degisim_${name}.pdf`);
+    } catch {
+      setPdfHata("PDF indirilemedi. Tekrar deneyebilir veya PDF / Yazdır seçeneğini kullanabilirsiniz.");
+    } finally {
+      setPdfIndiriliyor(false);
+    }
+  }
+
   function sifirla() {
     if (!window.confirm("Formdaki değişiklikler silinip başlangıç bilgileri yeniden yüklensin mi?")) return;
     setForm(baseForm(kayit || { id: 0 }));
@@ -600,7 +619,7 @@ export default function TrafoDegisimRaporu({
     </div>
 
     {form && <PrintableReport form={form}/>}
-    <dialog ref={previewRef} aria-labelledby={previewTitleId} className="trafo-report-preview m-auto w-[calc(100%_-_1rem)] max-w-6xl overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl backdrop:bg-slate-950/60">
+    <dialog ref={previewRef} onClose={()=>setPdfHata("")} aria-labelledby={previewTitleId} className="trafo-report-preview m-auto w-[calc(100%_-_1rem)] max-w-6xl overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl backdrop:bg-slate-950/60">
       <div className="flex max-h-[90dvh] flex-col">
         <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-6">
           <h2 id={previewTitleId} className="text-base font-black">PDF Önizleme</h2>
@@ -612,11 +631,13 @@ export default function TrafoDegisimRaporu({
               </select>
             </label>
             <button type="button" onClick={() => previewRef.current?.close()} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold">Kapat</button>
+            <button type="button" onClick={pdfIndir} disabled={pdfIndiriliyor} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-bold text-blue-800 disabled:opacity-50">{pdfIndiriliyor ? "PDF hazırlanıyor…" : "PDF İndir"}</button>
             <button type="button" onClick={() => window.print()} className="rounded-lg bg-blue-700 px-3 py-2 text-sm font-bold text-white">PDF / Yazdır</button>
           </div>
         </header>
+        {pdfHata && <p role="alert" className="bg-red-50 px-4 py-2 text-sm text-red-800">{pdfHata}</p>}
         <div tabIndex={0} aria-label="Rapor sayfası" className="min-h-0 overflow-auto bg-slate-100 p-3 sm:p-6">
-          {form && <div className="mx-auto box-border min-h-[297mm] w-[210mm] bg-white px-[9mm] pt-[8mm] pb-[7mm] shadow-md" style={{ zoom: previewZoom / 100 }}>
+          {form && <div ref={previewPageRef} className="mx-auto box-border min-h-[297mm] w-[210mm] bg-white px-[9mm] pt-[8mm] pb-[7mm] shadow-md" style={{ zoom: previewZoom / 100 }}>
             <PrintableReport form={form} preview/>
           </div>}
         </div>

@@ -102,6 +102,7 @@ export default function Home() {
   const [form,setForm]=useState<FormData>(BOS_FORM); const [duzenlenenId,setDuzenlenenId]=useState<number|null>(null); const [kaydediliyor,setKaydediliyor]=useState(false); const [formAdim,setFormAdim]=useState(1);
   const [arama,setArama]=useState(""); const [filtreYil,setFiltreYil]=useState(""); const [filtreAy,setFiltreAy]=useState(""); const [filtreNeden,setFiltreNeden]=useState("");
   const [filtreIlce,setFiltreIlce]=useState(""); const [filtreBaslangic,setFiltreBaslangic]=useState(""); const [filtreBitis,setFiltreBitis]=useState("");
+  const [ayDetayi,setAyDetayi]=useState<{yil:string;ay:string;neden:string|null}|null>(null);
   const [dashboardYil,setDashboardYil]=useState(""); const [dashboardIlce,setDashboardIlce]=useState("");
   const [dashboardBaslangic,setDashboardBaslangic]=useState(""); const [dashboardBitis,setDashboardBitis]=useState("");
   const [kullaniciRolu,setKullaniciRolu]=useState<KullaniciRolu>("viewer");
@@ -821,6 +822,10 @@ async function kayitlariGetir(){
     const t=dashboardKayitlari.length;if(!t)return"#1e293b 0% 100%";let b=0;const p:string[]=[];
     NEDENLER.forEach(n=>{const o=(nedenSayilari[n.ad]||0)/t*100;if(o>0){p.push(`${n.renk} ${b}% ${b+o}%`);b+=o;}});return p.join(", ");
   },[dashboardKayitlari,nedenSayilari]);
+  const seciliAy=ayDetayi?.yil===dashboardYil?ayDetayi:null;
+  const seciliAyOzeti=aylikNedenler.find(x=>x.ay===seciliAy?.ay);
+  const seciliAyKayitlari=seciliAy?.neden===null||!seciliAy?[]:dashboardKayitlari.filter(x=>x.ay===seciliAy.ay&&(seciliAy.neden===""?!NEDENLER.some(n=>n.ad===x.degisim_nedeni):x.degisim_nedeni===seciliAy.neden));
+  const ayDetayiAc=(ay:string,neden:string|null=null)=>setAyDetayi({yil:dashboardYil,ay,neden});
   const maxAylik=Math.max(1,...aylikNedenler.map(x=>Math.max(...NEDENLER.map(n=>x.nedenler[n.ad]||0))));
 
   const ilceAnalizi=useMemo(()=>{
@@ -1379,7 +1384,37 @@ const filtrelenmisKayitlar=useMemo(()=>{
 <div id="zaman-analizi" className="min-w-0 max-w-full overflow-hidden scroll-mt-24"><YearlyReasonsChart items={yillikNedenler.map(x=>({label:String(x.yil),total:x.toplam,values:x.nedenler}))} expanded={acikAnalizler["zaman-analizi"]} onToggle={()=>analizAcKapa("zaman-analizi")} onBarClick={(label,neden)=>kayitListesineGit({yil:label,ilce:dashboardIlce,neden})}/></div>
 
             </DashboardChartRow>
-            <div id="dashboard-monthly" data-has-year={!!dashboardYil} className="mt-5 min-w-0 max-w-full overflow-hidden"><Panel baslik="Aylara Göre Değişim Nedenleri" altBaslik={dashboardYil?`${dashboardYil} yılı aylık dağılımı`:"Aylık dağılım için yukarıdan bir yıl seçin"}>{dashboardYil?<BarChart items={aylikNedenler.map(x=>({label:x.ay.substring(0,3),total:x.toplam,values:x.nedenler}))} max={maxAylik} aylik compact onBarClick={(label,neden)=>kayitListesineGit({yil:dashboardYil,ilce:dashboardIlce,ay:AYLAR.find(a=>a.substring(0,3)===label)||"",neden})}/>:<BosAlan>Aylık grafiği görüntülemek için yıl seçiniz.</BosAlan>}</Panel></div>
+            <div id="dashboard-monthly" data-has-year={!!dashboardYil} className="mt-5 min-w-0 max-w-full overflow-hidden">
+              <Panel baslik="Aylara Göre Değişim Nedenleri" altBaslik={dashboardYil?`${dashboardYil} · Dağılımı görmek için bir aya tıklayın`:"Aylık dağılım için yukarıdan bir yıl seçin"}>
+                {dashboardYil?<BarChart items={aylikNedenler.map(x=>({label:x.ay.substring(0,3),total:x.toplam,values:x.nedenler}))} max={maxAylik} aylik compact
+                  selectedLabel={seciliAy?.ay.substring(0,3)}
+                  onLabelClick={label=>ayDetayiAc(AYLAR.find(a=>a.startsWith(label))!)}
+                  onBarClick={(label,neden)=>ayDetayiAc(AYLAR.find(a=>a.startsWith(label))!,neden)}/>:<BosAlan>Aylık grafiği görüntülemek için yıl seçiniz.</BosAlan>}
+                {seciliAyOzeti&&seciliAy&&<section aria-label="Aylık değişim detayı" className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-black text-slate-900">{seciliAy.ay} {dashboardYil}</h3>
+                    <span className="text-sm font-bold text-slate-700">Toplam {seciliAyOzeti.toplam} kayıt</span>
+                  </div>
+                  {seciliAyOzeti.toplam>0?<div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {[...NEDENLER,{ad:"",renk:"#64748b"}].map(n=>{
+                      const adet=n.ad?seciliAyOzeti.nedenler[n.ad]:seciliAyOzeti.toplam-Object.values(seciliAyOzeti.nedenler).reduce((sum,count)=>sum+count,0);
+                      return adet>0&&<button type="button" key={n.ad} aria-pressed={seciliAy.neden===n.ad}
+                        onClick={()=>ayDetayiAc(seciliAy.ay,seciliAy.neden===n.ad?null:n.ad)}
+                        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-xs font-bold text-slate-800 hover:border-blue-300 aria-pressed:border-blue-500 aria-pressed:bg-blue-50">
+                        <span className="size-2.5 shrink-0 rounded-full" style={{backgroundColor:n.renk}}/><span>{n.ad||"Diğer / Belirtilmemiş"}</span><strong className="ml-auto text-sm">{adet}</strong>
+                      </button>;
+                    })}
+                  </div>:<p className="mt-3 text-sm text-slate-600">Seçili filtrelerle bu ayda kayıt yok.</p>}
+                  {seciliAy.neden!==null&&seciliAyOzeti.toplam>0&&<div className="mt-3 max-h-64 overflow-auto rounded-lg border border-slate-200 bg-white">
+                    {seciliAyKayitlari.length?seciliAyKayitlari.map(k=><button key={k.id} type="button" onClick={()=>setDetayKayit(k)}
+                      className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-100 px-3 py-2 text-left text-xs text-slate-700 last:border-b-0 hover:bg-blue-50">
+                      <span className="font-bold">{[k.ilce,k.mahalle,k.tr].filter(Boolean).join(" · ")||`Kayıt #${k.id}`}</span>
+                      <span>{k.tarih?tarihGoster(k.tarih):"Tarihi boş"} · Detay →</span>
+                    </button>):<p className="p-3 text-sm text-slate-600">Bu neden için seçili filtrelerle kayıt yok.</p>}
+                  </div>}
+                </section>}
+              </Panel>
+            </div>
 
             </>}
 
@@ -2046,7 +2081,7 @@ function YearlyReasonsChart({items,expanded,onToggle,onBarClick}:{items:ReasonCh
   </>;
 }
 
-function BarChart({items,max,aylik=false,compact=false,onBarClick}:{items:{label:string;total:number;values:Record<string,number>}[];max:number;aylik?:boolean;compact?:boolean;onBarClick?:(label:string,neden:string)=>void}){
+function BarChart({items,max,aylik=false,compact=false,onBarClick,onLabelClick,selectedLabel}:{items:{label:string;total:number;values:Record<string,number>}[];max:number;aylik?:boolean;compact?:boolean;onBarClick?:(label:string,neden:string)=>void;onLabelClick?:(label:string)=>void;selectedLabel?:string}){
   const kaydirma=useRef<HTMLDivElement>(null);
   const [scrollState,setScrollState]=useState({left:false,right:false});
   useEffect(()=>{
@@ -2071,15 +2106,17 @@ function BarChart({items,max,aylik=false,compact=false,onBarClick}:{items:{label
             {[1,2,3,4,5].map(i=><div key={i} className="border-t border-dashed border-slate-200"/>)}
           </div>
           <div className="trafo-chart-groups absolute inset-0 flex items-end gap-2 px-2 sm:gap-3">
-            {items.map(it=><div key={it.label} className={`trafo-chart-group flex min-w-[62px] ${compact&&!aylik?"w-[118px] flex-none":"flex-1"} flex-col items-center justify-end`}>
+            {items.map(it=><div key={it.label} className={`trafo-chart-group flex min-w-[62px] ${compact&&!aylik?"w-[118px] flex-none":"flex-1"} flex-col items-center justify-end ${selectedLabel===it.label?"rounded-lg bg-blue-50":""}`}>
               <div className="mb-2 rounded-full bg-slate-100 px-2 py-1 text-[9px] font-black text-slate-700">{it.total}</div>
               <div className={`flex items-end justify-center gap-[2px] ${compact?"trafo-compact-bars":aylik?"h-[180px]":"h-[225px] sm:h-[255px]"}`}>
                 {NEDENLER.filter(n=>(it.values[n.ad]||0)>0).map(n=>{
                   const v=it.values[n.ad]||0,h=(v/max)*100;
-                  return <button type="button" onClick={()=>onBarClick?.(it.label,n.ad)} key={n.ad} title={`${it.label} - ${n.ad}: ${v} • Kayıtlara git`} aria-label={`${it.label}, ${n.ad}, ${v} kayıt`} className={`trafo-data-bar ${aylik?"w-[5px] rounded-t":"w-[7px] rounded-t-md"} ${onBarClick?"cursor-pointer hover:brightness-125":"cursor-default"}`} style={{height:compact?`${h}%`:`${Math.max(2,(v/max)*(aylik?160:225))}px`,backgroundColor:n.renk}}/>
+                  return <button type="button" onClick={()=>onBarClick?.(it.label,n.ad)} key={n.ad} title={`${it.label} - ${n.ad}: ${v}`} aria-label={`${it.label}, ${n.ad}, ${v} kayıt`} className={`trafo-data-bar ${aylik?"w-[5px] rounded-t":"w-[7px] rounded-t-md"} ${onBarClick?"cursor-pointer hover:brightness-125":"cursor-default"}`} style={{height:compact?`${h}%`:`${Math.max(2,(v/max)*(aylik?160:225))}px`,backgroundColor:n.renk}}/>
                 })}
               </div>
-              <div className="mt-3 w-full border-t border-slate-200 pt-2 text-center text-[10px] font-black text-slate-500">{it.label}</div>
+              {onLabelClick? <button type="button" aria-pressed={selectedLabel===it.label} onClick={()=>onLabelClick(it.label)}
+                className="mt-3 w-full border-t border-slate-200 py-2 text-center text-[10px] font-black text-slate-600 hover:bg-blue-100 aria-pressed:border-blue-400 aria-pressed:text-blue-800">{it.label}</button>
+                :<div className="mt-3 w-full border-t border-slate-200 pt-2 text-center text-[10px] font-black text-slate-500">{it.label}</div>}
             </div>)}
           </div>
         </div>
