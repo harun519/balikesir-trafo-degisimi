@@ -732,6 +732,11 @@ function PrintableReport({ record, form }: { record: TransformerRecord | null; f
                 <th>Adı Soyadı</th><td>{form.kontrolEden || ""}</td>
                 <th>Adı Soyadı</th><td>{form.onaylayan || ""}</td>
               </tr>
+              <tr className="tr-signature-row">
+                <th>Unvan</th><td>{form.tanzimUnvan || ""}</td>
+                <th>Unvan</th><td>{form.kontrolUnvan || ""}</td>
+                <th>Unvan</th><td>{form.onayUnvan || ""}</td>
+              </tr>
               <tr className="tr-signature-row tr-signature-sign">
                 <th>İmzası</th><td className="tr-signature-line"></td>
                 <th>İmzası</th><td className="tr-signature-line"></td>
