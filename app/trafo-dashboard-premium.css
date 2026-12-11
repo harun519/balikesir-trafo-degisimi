@@ -747,20 +747,25 @@ main[data-page="kayitlar"] section>div.mx-auto{max-width:1720px!important;paddin
 #trafo-records .records-hero h1{margin:0;color:#16304e;font-size:22px;font-weight:750;line-height:28px;letter-spacing:-.025em}
 #trafo-records .records-hero p{margin:4px 0 0;color:#71859e;font-size:12px;line-height:18px}
 #trafo-records .records-hero button{min-height:40px!important;padding:9px 15px;border:1px solid #f97316;border-radius:9px;background:#f97316;color:#fff;font-size:13px;font-weight:650;white-space:nowrap}
-#trafo-records .records-filters{margin:0!important;padding:16px!important;border:1px solid #dce5ef;border-radius:12px;background:#fff;box-shadow:0 3px 14px #12345605}
-#trafo-records .records-filter-grid{display:grid;grid-template-columns:2fr .8fr .9fr 1fr 1.1fr;gap:12px;align-items:end}
+#trafo-records .records-filters{margin:0!important;padding:18px!important;border:1px solid #dce5ef;border-radius:14px;background:#fff;box-shadow:0 3px 14px #12345608}
+#trafo-records .records-filter-heading{display:flex;align-items:end;gap:12px}
+#trafo-records .records-search{flex:1;min-width:0}
+#trafo-records .records-search-input{position:relative}
+#trafo-records .records-search-input svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#54718d;pointer-events:none}
+#trafo-records .records-filter-grid{display:grid;grid-template-columns:.8fr .9fr 1.1fr 1.25fr 1.1fr 1.1fr;gap:12px;margin-top:14px;align-items:end}
 #trafo-records label{min-width:0}
-#trafo-records .records-filter-grid label>span,#trafo-records .records-date-grid label>span{display:block;margin-bottom:6px;color:#375779;font-size:12px;font-weight:600;line-height:17px}
-#trafo-records .records-filter-grid :is(input,select),#trafo-records .records-date-grid input{width:100%;min-width:0;min-height:40px!important;padding:9px 11px!important;border:1px solid #d9e3ee!important;border-radius:8px!important;background:white!important;font-size:13px!important;font-weight:500!important;color:#294763!important;box-shadow:none!important}
-#trafo-records .records-filter-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:11px;color:#71859e;line-height:18px}
-#trafo-records .records-filter-footer button{padding:0;min-height:28px!important;border:0;background:transparent;color:#3973b9;font-size:12px;font-weight:600}
-#trafo-records .records-extra{margin-top:8px;padding-top:10px;border-top:1px solid #edf1f6}
-#trafo-records .records-extra>summary{width:fit-content;cursor:pointer;font-size:12px;font-weight:650;color:#375779;line-height:22px}
-#trafo-records .records-extra>summary>span{margin-left:10px;color:#8a9ab0;font-weight:400;font-size:11px}
-#trafo-records .records-extra-content{padding-top:14px}
-#trafo-records .records-date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px}
-#trafo-records .recordTransferBar{margin-top:14px!important;padding-top:12px!important}
-#trafo-records .recordTransferMeta{display:none!important}
+#trafo-records .records-filter-grid label>span,#trafo-records .records-search>span{display:block;margin-bottom:6px;color:#304d6b;font-size:12px;font-weight:650;line-height:17px}
+#trafo-records .records-filter-grid :is(input,select),#trafo-records .records-search-input input{width:100%;min-width:0;min-height:42px!important;margin:0;padding:9px 11px!important;border:1px solid #ccd9e7!important;border-radius:8px!important;background:#f8fafc!important;font-size:13px!important;font-weight:500!important;color:#183753!important;box-shadow:none!important}
+#trafo-records .records-search-input input{padding-left:39px!important}
+#trafo-records .records-filters :is(input,select,button,summary):focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+#trafo-records .records-clear{min-height:42px!important;padding:8px 13px;border:1px solid #ccd9e7;border-radius:8px;background:#fff;color:#245787;font-size:12px;font-weight:650}
+#trafo-records .records-clear:not(:disabled):hover{background:#eff6ff;border-color:#93b9e1}
+#trafo-records .records-clear:disabled{color:#657991;opacity:.7;cursor:default}
+#trafo-records .records-filter-footer{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;font-weight:600;color:#45617d;line-height:18px}
+#trafo-records .records-extra{margin-top:12px;padding-top:9px;border-top:1px solid #e3ebf3}
+#trafo-records .records-extra>summary{width:fit-content;min-height:32px;padding:6px 0;cursor:pointer;color:#245787;font-size:12px;font-weight:700;line-height:20px}
+#trafo-records .records-extra-content{padding-top:8px}
+#trafo-records .recordTransferBar{margin-top:12px!important;padding-top:12px!important}
 #trafo-records .recordTransferTools{display:flex!important;flex-wrap:wrap;gap:8px;width:100%!important}
 #trafo-records .recordTransferTools .recordTransferAction{width:auto!important;font-size:12px!important;min-height:38px!important;box-shadow:none!important}
 #trafo-records .records-panel{padding:16px!important;border-radius:12px!important;box-shadow:0 3px 14px #12345605!important;overflow:visible!important}
@@ -809,9 +814,9 @@ main[data-page="kayitlar"] section>div.mx-auto{max-width:1720px!important;paddin
 #trafo-records .record-mobile-card dt{color:#8a9ab0;font-size:10px;margin-bottom:3px}
 #trafo-records .record-mobile-card dd{margin:0;color:#375779;font-size:12px;overflow-wrap:anywhere}
 #trafo-records .record-mobile-card footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid #edf1f6}
-@media(max-width:1200px){#trafo-records .records-filter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#trafo-records .records-search{grid-column:1/-1}}
-@media(max-width:900px){main[data-page="kayitlar"] section>div.mx-auto{padding:16px!important}#trafo-records .records-filter-grid{gap:10px}#trafo-records .records-extra>summary>span{display:none}#trafo-records .records-bulk{gap:8px!important}}
-@media(max-width:767px){main[data-page="kayitlar"] section>div.mx-auto{padding:14px 10px!important}#trafo-records .records-hero h1{font-size:20px}#trafo-records .records-hero button{padding:8px 11px;font-size:12px}#trafo-records .records-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#trafo-records .records-filters,#trafo-records .records-panel{padding:14px!important}#trafo-records .records-date-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#trafo-records .records-extra>summary{font-size:13px}#trafo-records .record-row-actions button{min-height:36px!important}#trafo-records .recordPagination{flex-direction:column;align-items:stretch}#trafo-records .recordPagination>div{justify-content:space-between}}
+@media(max-width:1200px){#trafo-records .records-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){main[data-page="kayitlar"] section>div.mx-auto{padding:16px!important}#trafo-records .records-filter-grid{gap:10px}#trafo-records .records-bulk{gap:8px!important}}
+@media(max-width:767px){main[data-page="kayitlar"] section>div.mx-auto{padding:14px 10px!important}#trafo-records .records-hero h1{font-size:20px}#trafo-records .records-hero button{padding:8px 11px;font-size:12px}#trafo-records .records-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#trafo-records .records-filters,#trafo-records .records-panel{padding:14px!important}#trafo-records .records-extra>summary{font-size:13px}#trafo-records .record-row-actions button{min-height:36px!important}#trafo-records .recordPagination{flex-direction:column;align-items:stretch}#trafo-records .recordPagination>div{justify-content:space-between}}
 #trafo-records .records-hero h1{font-size:22px!important;line-height:28px!important;font-weight:750!important}
 @media(max-width:767px){#trafo-records .records-hero h1{font-size:20px!important}}
 
@@ -1117,3 +1122,5 @@ main>section label{line-height:1.45}
 main[data-page="dashboard"] #dashboard-monthly .trafo-compact-chart.monthly{height:190px!important}
 main[data-page="dashboard"] #dashboard-monthly .trafo-compact-bars{height:140px!important;min-height:140px!important}
 main[data-page="dashboard"] #dashboard-monthly .trafo-chart-shell{height:auto!important}
+
+@media(max-width:480px){#trafo-records .records-filter-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}#trafo-records .records-clear{justify-self:start}}
