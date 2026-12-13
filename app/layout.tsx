@@ -31,10 +31,10 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: "/transformer-icon.svg?v=20261102", type: "image/svg+xml" },
+      { url: "/transformer-icon.svg?v=20261213", type: "image/svg+xml" },
       { url: "/favicon.ico", type: "image/x-icon" },
     ],
-    apple: "/apple-touch-icon.png?v=20261102",
+    apple: "/apple-touch-icon.png?v=20261213",
   },
   appleWebApp: { capable: true, statusBarStyle: "black", title: "Trafo Değişimi" },
 };
