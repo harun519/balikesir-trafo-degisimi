@@ -1,4 +1,4 @@
-const CACHE_VERSION = "trafo-app-v14-restore-new-record-20261104";
+const CACHE_VERSION = "trafo-app-v15-orange-t-icon-20261213";
 const SHELL = ["/", "/manifest.webmanifest", "/transformer-icon.svg", "/transformer-icon-192.png", "/transformer-icon-512.png", "/favicon.ico", "/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
