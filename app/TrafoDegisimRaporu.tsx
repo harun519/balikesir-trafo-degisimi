@@ -95,6 +95,10 @@ type ReportForm = {
   onaylayan: string;
   onayUnvan: string;
   onayNotu: string;
+  panoDegisimiVar?: boolean;
+  eskiPanoSeriNo?: string;
+  yeniPanoSeriNo?: string;
+  islemTuru?: string;
 };
 
 const IMZA_VARSAYILAN_KEY = "trafo_degisim_imza_varsayilan_v1";
@@ -280,6 +284,10 @@ function baseForm(record: TransformerRecord): ReportForm {
     onaylayan: imza.onaylayan || "",
     onayUnvan: imza.onayUnvan || "",
     onayNotu: "",
+    panoDegisimiVar: false,
+    eskiPanoSeriNo: "",
+    yeniPanoSeriNo: "",
+    islemTuru: "Sadece Trafo",
   };
 }
 
@@ -531,8 +539,15 @@ export default function TrafoDegisimRaporu({
           if (normalized.errors.length) throw new Error(normalized.errors.join(" "));
           for (const key of Object.keys(edit)) edit[key] = normalized.value[key] as string | null;
         }
+        const raporVerisi: ReportForm = {
+          ...form,
+          panoDegisimiVar: Boolean(form.panoDegisimiVar),
+          eskiPanoSeriNo: form.panoDegisimiVar ? (form.eskiPanoSeriNo || "").trim() : "",
+          yeniPanoSeriNo: form.panoDegisimiVar ? (form.yeniPanoSeriNo || "").trim() : "",
+          islemTuru: form.panoDegisimiVar ? "Trafo + Pano" : "Sadece Trafo",
+        };
         const { error } = await supabase.rpc("trafo_update_from_report2026", {
-          target_record_id: kayit.id, record_changes: edit, report_data: form,
+          target_record_id: kayit.id, record_changes: edit, report_data: raporVerisi,
         });
         if (error) throw error;
         setKayitliForm(form);
@@ -555,7 +570,14 @@ export default function TrafoDegisimRaporu({
         form.digerNeden ? "Diğer neden: " + form.digerNeden : "",
         form.muhtemelNeden ? "Muhtemel arıza nedeni: " + form.muhtemelNeden : "",
       ].filter(Boolean).join("\n") || null;
-      const { data: newRecordId, error: createError } = await supabase.rpc("trafo_create_from_report2026", { record_data: { ...recordData, aciklama }, report_data: form });
+      const raporVerisi: ReportForm = {
+        ...form,
+        panoDegisimiVar: Boolean(form.panoDegisimiVar),
+        eskiPanoSeriNo: form.panoDegisimiVar ? (form.eskiPanoSeriNo || "").trim() : "",
+        yeniPanoSeriNo: form.panoDegisimiVar ? (form.yeniPanoSeriNo || "").trim() : "",
+        islemTuru: form.panoDegisimiVar ? "Trafo + Pano" : "Sadece Trafo",
+      };
+      const { data: newRecordId, error: createError } = await supabase.rpc("trafo_create_from_report2026", { record_data: { ...recordData, aciklama }, report_data: raporVerisi });
       if (createError) throw createError;
       const createdId = Number(newRecordId);
       if (!Number.isSafeInteger(createdId) || createdId <= 0) throw new Error("Yeni kayıt oluşturuldu ancak kayıt numarası alınamadı. Kayıtlar sayfasından kontrol edin.");
@@ -682,6 +704,31 @@ export default function TrafoDegisimRaporu({
             <SelectField label="Değişim faslı" value={degisimFasliEtiketi(form.degisimFasli)} onChange={v => patch("degisimFasli", v)} options={["","İŞLETME","YATIRIM"]}/>
           </div>
           <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">Form notu: 30 yıl ve üzeri yaştaki trafoların değişimi yatırım faslı kapsamında değerlendirilmelidir.</p>
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <label className="flex items-center gap-2.5 cursor-pointer text-sm font-bold text-slate-800">
+              <input
+                type="checkbox"
+                checked={Boolean(form.panoDegisimiVar)}
+                onChange={e => {
+                  const secili = e.target.checked;
+                  patch("panoDegisimiVar", secili);
+                  patch("islemTuru", secili ? "Trafo + Pano" : "Sadece Trafo");
+                  if (!secili) {
+                    patch("eskiPanoSeriNo", "");
+                    patch("yeniPanoSeriNo", "");
+                  }
+                }}
+                className="h-4 w-4 accent-blue-700"
+              />
+              <span>Bu işlemde AG pano da değişti (Trafo + Pano)</span>
+            </label>
+            {form.panoDegisimiVar && (
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <Field label="Eski Pano Seri No" value={form.eskiPanoSeriNo || ""} onChange={v => patch("eskiPanoSeriNo", v)}/>
+                <Field label="Yeni Pano Seri No" value={form.yeniPanoSeriNo || ""} onChange={v => patch("yeniPanoSeriNo", v)}/>
+              </div>
+            )}
+          </div>
         </Section>
 
         <Section title="5 · Trafo postasının mevcut durumu" subtitle="Sökülen / takılan trafo bilgileri ve açıklamalar">
@@ -857,6 +904,7 @@ function PrintableReport({ form, preview = false }: { form: ReportForm; preview?
         {row(25,<>{cell("")}{cell("")}{cell("")}{cell("")}{cell("")}</>)}
         {row(26,<> {head("TRAFO POSTASININ MEVCUT DURUMU:",5)}{head("Sökülen")}{head("Takılan")}{head("Açıklama")}</>, "tr-section")}
         {row(27,<> {head("AG Dağıtım Panosu Gücü (KVA)",5)}{cell(form.posta.agPanoGucu?.sokulen)}{cell(form.posta.agPanoGucu?.takilan)}{cell(form.posta.agPanoGucu?.aciklama)}</>)}
+        {form.panoDegisimiVar && row(270,<> {head("AG Pano Seri No (Sökülen / Takılan)",5)}{cell(form.eskiPanoSeriNo)}{cell(form.yeniPanoSeriNo)}{cell("Trafo + Pano")}</>)}
         {row(28,<> {head("Trafo AG (Sekonder) Nominal Akımı (A)",5)}{cell(form.posta.sekonderAkimi?.sokulen)}{cell(form.posta.sekonderAkimi?.takilan)}{cell(form.posta.sekonderAkimi?.aciklama)}</>)}
         {row(29,<> {head("Pano Giriş Term.Many.Oto. Şalter Nominal Akımı (A)",5)}{cell(form.posta.panoSalterAkimi?.sokulen)}{cell(form.posta.panoSalterAkimi?.takilan)}{cell(form.posta.panoSalterAkimi?.aciklama)}</>)}
         {row(30,<> {head("Pano Giriş AG (R,S,T) Faz Akımları (A)",5)}{cell(form.posta.fazAkimi?.sokulen)}{cell(form.posta.fazAkimi?.takilan)}{cell(form.posta.fazAkimi?.aciklama)}</>)}
