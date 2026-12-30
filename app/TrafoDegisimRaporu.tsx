@@ -376,6 +376,7 @@ export default function TrafoDegisimRaporu({
       tamirTarihi?: string;
     };
   } | null;
+}) {
   const previewRef = useRef<HTMLDialogElement>(null);
   const previewPageRef = useRef<HTMLDivElement>(null);
   const [pdfIndiriliyor, setPdfIndiriliyor] = useState(false);
