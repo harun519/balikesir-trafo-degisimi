@@ -521,20 +521,7 @@ async function kayitlariGetir(){
       if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});
       window.dispatchEvent(new Event("trafo-harita-kapat"));window.scrollTo({top:0,behavior:"instant"});
     };
-  if(eslesen){
-    setRaporBaslangic({recordId:eslesen.id,prefill:null});
-  }else{
-    setRaporBaslangic({recordId:null,prefill:{
-      ilce:String(data.ilce||"").toLocaleUpperCase("tr-TR"),
-      mahalle:String(data.mahalle||""),
-      tr:String(data.tr||""),
-      lokasyonId:String(data.lokasyonId),
-      trafoId:String(data.trafoId||""),
-      montajYeri:String(data.trafoTipi||""),
-      guc:String(data.guc||""),
-    }});
-  }
-  setSayfa("raporlar");setMobilMenuAcik(false);
+ 
 window.addEventListener("trafo-harita-yeni-kayit",fromMap);
 window.addEventListener("trafo-harita-degisim-formu",fromMapReport);
 return()=>{window.removeEventListener("trafo-harita-yeni-kayit",fromMap);window.removeEventListener("trafo-harita-degisim-formu",fromMapReport);};
