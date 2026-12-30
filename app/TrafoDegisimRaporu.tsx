@@ -32,6 +32,10 @@ type TransformerRecord = {
   takilan_trafo_tipi?: string | null;
   takilan_tamir_yili?: string | null;
   takilan_tamir_firmasi?: string | null;
+  sokulen_baglanti_grubu?: string | null;
+  sokulen_uk?: string | null;
+  takilan_baglanti_grubu?: string | null;
+  takilan_uk?: string | null;
   tarih?: string | null;
   degisim_nedeni?: string | null;
 };
@@ -249,6 +253,8 @@ function baseForm(record: TransformerRecord): ReportForm {
       imalYili: sokulenImal,
       gerilim: record.sokulen_gerilim || "",
       guc: record.sokulen_gucu || "",
+      baglantiGrubu: record.sokulen_baglanti_grubu || "",
+      kisaDevreGerilimi: record.sokulen_uk || "",
       tipi: record.sokulen_trafo_tipi || "",
       tamirFirmasi: record.sokulen_tamir_firmasi || "",
       tamirTarihi: record.sokulen_tamir_yili || "",
@@ -260,6 +266,8 @@ function baseForm(record: TransformerRecord): ReportForm {
       imalYili: record.takilan_imal_yili || "",
       gerilim: record.takilan_gerilim || "",
       guc: record.takilan_gucu || "",
+      baglantiGrubu: record.takilan_baglanti_grubu || "",
+      kisaDevreGerilimi: record.takilan_uk || "",
       tipi: record.takilan_trafo_tipi || "",
       tamirFirmasi: record.takilan_tamir_firmasi || "",
       tamirTarihi: record.takilan_tamir_yili || "",
@@ -338,6 +346,10 @@ function formaAitKayitAlanlari(form: ReportForm) {
     takilan_trafo_tipi: form.takilan.tipi || null,
     takilan_tamir_yili: form.takilan.tamirTarihi || null,
     takilan_tamir_firmasi: form.takilan.tamirFirmasi || null,
+    sokulen_baglanti_grubu: form.sokulen.baglantiGrubu || null,
+    sokulen_uk: form.sokulen.kisaDevreGerilimi || null,
+    takilan_baglanti_grubu: form.takilan.baglantiGrubu || null,
+    takilan_uk: form.takilan.kisaDevreGerilimi || null,
     degisim_nedeni: form.sistemDegisimNedeni,
   };
 }
@@ -371,6 +383,8 @@ export default function TrafoDegisimRaporu({
       imalYili?: string;
       gerilim?: string;
       guc?: string;
+      baglantiGrubu?: string;
+      kisaDevreGerilimi?: string;
       tipi?: string;
       tamirFirmasi?: string;
       tamirTarihi?: string;
@@ -488,6 +502,8 @@ export default function TrafoDegisimRaporu({
               imalYili: initialPrefill.sokulen.imalYili || "",
               gerilim: initialPrefill.sokulen.gerilim || "",
               guc: initialPrefill.sokulen.guc || "",
+              baglantiGrubu: initialPrefill.sokulen.baglantiGrubu || "",
+              kisaDevreGerilimi: initialPrefill.sokulen.kisaDevreGerilimi || "",
               tipi: initialPrefill.sokulen.tipi || "",
               tamirFirmasi: initialPrefill.sokulen.tamirFirmasi || "",
               tamirTarihi: initialPrefill.sokulen.tamirTarihi || "",
@@ -895,7 +911,7 @@ const TRAFO_MARKALARI = ["ABB","AEG-ETİ","ALSTOM","ANKARA","AREVA","ASTOR","ATL
 const YILLAR = ["", ...Array.from({length: 77}, (_,i)=>String(1950+i)), "2027","2028","2029","2030"];
 const GÜÇLER = ["","10","16","25","40","50","63","80","100","125","160","200","250","315","400","500","630","800","1000","1250","1600","2000","2500","3150","4000","5000","6300","10000"];
 const GERILIMLER = ["","6,3 / 0,4","10 / 0,4","15,8 / 0,4","31,5 / 0,4","34,5 / 0,4","34,5 / 6,3"];
-const BAĞLANTI_GRUPLARI = ["","DYN-11","YZN-11","YNd-11","Yd-11","Dd-0","Yy-0","Dyn-5","Yzn-5"];
+const BAĞLANTI_GRUPLARI = ["","DYN-11","DYN-5","YZN-11","YZN-5"];
 const TRAFO_TIPLERI = ["","GEN. DEPOLU","HERMETİK","KURU TİP","DÖKME REÇİNELİ"];
 function ComboField({ label, value: current, onChange, options, type = "text" }: { label: string; value: string; onChange: (value: string) => void; options: string[]; type?: string }) {
   const values = Array.from(new Set([...(current ? [current] : []), ...options]));
