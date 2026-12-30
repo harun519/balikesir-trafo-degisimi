@@ -393,6 +393,18 @@ export default function TrafoDegisimRaporu({
   const [kayitDurumu, setKayitDurumu] = useState("");
   const [taslakDurumu, setTaslakDurumu] = useState("Taslak henüz yok");
   const taslakKey = "trafo_degisim_rapor_taslak_v1_" + (userId || "local");
+  const autoPreviewDoneRef = useRef(false);
+  useEffect(() => {
+    if (!initialRecordId || autoPreviewDoneRef.current) return;
+    if (yukleniyor || !form || recordId !== String(initialRecordId)) return;
+    autoPreviewDoneRef.current = true;
+    const t = window.setTimeout(() => {
+      if (previewRef.current && !previewRef.current.open) {
+        previewRef.current.showModal();
+      }
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, [initialRecordId, yukleniyor, form, recordId]);
 
   const kayit = useMemo(() => kayitlar.find(item => String(item.id) === recordId) || null, [kayitlar, recordId]);
 
