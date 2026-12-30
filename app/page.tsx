@@ -17,6 +17,7 @@ const ILCE_SECENEKLERI = ["BALYA","İVRİNDİ","SAVAŞTEPE","SINDIRGI","BİGADİ
 const KONUM_TRAFO_TIPLERI = ["DİREK","BİNA"];
 const GUC_SECENEKLERI = ["25","40","50","63","80","100","125","160","200","250","315","400","500","630","800","1000","1250","1600","2500","5000","6300","10000"];
 const GERILIM_SECENEKLERI = ["6,3/0,4","34,5/0,4","34,5/6,3"];
+const BAGLANTI_GRUBU_SECENEKLERI = ["DYN-11","DYN-5","YZN-11","YZN-5"];
 const MARKA_SECENEKLERI = ["ABB","AEG-ETİ","ALSTOM","ANKARA","AREVA","ASTOR","ATLAS","AZP","BESE","BEST","BETA","BEZ","DTS","ELEKTROMEKANİK","ELEKTROSAN","ELKİMA","ELTAŞ","EREN","ESAŞ","ESİTAŞ","ETİKETSİZ","ETİTAŞ","KAPLAN","MAKSAN","MEKSAN","MMS AŞ","ÖZÇELİK","ÖZGÜNEY","ÖZTRAFO","SEM","SÖNMEZ","STS","TİMSAN","TRAFOSAN","TRANSTEK","TEK TRAFO","MERLİNGERİN","DELFİN","NİLKAR","ELKT.MECANİCA","EFACEC","EKOS ELECTRİC","EUROPOWER","---"];
 const TRAFO_TIP_SECENEKLERI = ["GEN.DEPOLU","HERMETİK","KURU TİP","DÖKME REÇİNELİ"];
 const NEDENLER = [
@@ -53,6 +54,8 @@ type TrafoKaydi = {
   sokulen_trafo_tipi:string|null; sokulen_tamir_yili:string|null; sokulen_tamir_firmasi:string|null; sokulen_yuklenici:string|null;
   takilan_gucu:string|null; takilan_gerilim:string|null; takilan_markasi:string|null; takilan_seri_no:string|null; takilan_imal_yili:string|null;
   takilan_trafo_tipi:string|null; takilan_tamir_yili:string|null; takilan_tamir_firmasi:string|null;
+  sokulen_baglanti_grubu?:string|null; sokulen_uk?:string|null;
+  takilan_baglanti_grubu?:string|null; takilan_uk?:string|null;
   tarih:string|null; degisim_nedeni:string|null; aciklama:string|null; created_at?:string; updated_at?:string;
 };
 type FormData = {
@@ -60,7 +63,8 @@ type FormData = {
   sokulen_gucu:string; sokulen_gerilim:string; sokulen_markasi:string; sokulen_seri_no:string; sokulen_imal_yili:string; sokulen_trafo_tipi:string;
   sokulen_tamir_yili:string; sokulen_tamir_firmasi:string; sokulen_yuklenici:string;
   takilan_gucu:string; takilan_gerilim:string; takilan_markasi:string; takilan_seri_no:string; takilan_imal_yili:string; takilan_trafo_tipi:string;
-  takilan_tamir_yili:string; takilan_tamir_firmasi:string; tarih:string; degisim_nedeni:string; aciklama:string;
+  takilan_tamir_yili:string; takilan_tamir_firmasi:string; tarih:string; degisim_nedeni:string; aciklama:string;sokulen_baglanti_grubu:string; sokulen_uk:string;
+  takilan_baglanti_grubu:string; takilan_uk:string;
 };
 
 const BOS_FORM: FormData = {
@@ -69,6 +73,8 @@ const BOS_FORM: FormData = {
   sokulen_tamir_yili:"",sokulen_tamir_firmasi:"",sokulen_yuklenici:"",
   takilan_gucu:"",takilan_gerilim:"",takilan_markasi:"",takilan_seri_no:"",takilan_imal_yili:"",takilan_trafo_tipi:"",
   takilan_tamir_yili:"",takilan_tamir_firmasi:"",tarih:"",degisim_nedeni:"",aciklama:"",
+  sokulen_baglanti_grubu:"",sokulen_uk:"",
+  takilan_baglanti_grubu:"",takilan_uk:"",
 };
 
 const inputSinif="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
