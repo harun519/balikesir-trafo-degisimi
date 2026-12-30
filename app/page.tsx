@@ -576,6 +576,8 @@ return()=>{window.removeEventListener("trafo-harita-yeni-kayit",fromMap);window.
       yil:k.yil?String(k.yil):"",ay:k.ay||"",ilce:k.ilce||"",mahalle:k.mahalle||"",tr:k.tr||"",lokasyon_id:k.lokasyon_id||"",trafo_id:k.trafo_id||"",trafo_tipi:k.trafo_tipi||"",
       sokulen_gucu:k.sokulen_gucu||"",sokulen_gerilim:k.sokulen_gerilim||"",sokulen_markasi:k.sokulen_markasi||"",sokulen_seri_no:"",sokulen_imal_yili:k.sokulen_imal_yili||"",sokulen_trafo_tipi:k.sokulen_trafo_tipi||"",sokulen_tamir_yili:k.sokulen_tamir_yili||"",sokulen_tamir_firmasi:k.sokulen_tamir_firmasi||"",sokulen_yuklenici:k.sokulen_yuklenici||"",
       takilan_gucu:k.takilan_gucu||"",takilan_gerilim:k.takilan_gerilim||"",takilan_markasi:k.takilan_markasi||"",takilan_seri_no:"",takilan_imal_yili:k.takilan_imal_yili||"",takilan_trafo_tipi:k.takilan_trafo_tipi||"",takilan_tamir_yili:k.takilan_tamir_yili||"",takilan_tamir_firmasi:k.takilan_tamir_firmasi||"",
+      sokulen_baglanti_grubu:k.sokulen_baglanti_grubu||"",sokulen_uk:k.sokulen_uk||"",
+      takilan_baglanti_grubu:k.takilan_baglanti_grubu||"",takilan_uk:k.takilan_uk||"",
       tarih:"",degisim_nedeni:k.degisim_nedeni||"",aciklama:k.aciklama||"",
     });
     setDuzenlenenId(null);setFormAdim(1);sayfayaGit("yeni");
