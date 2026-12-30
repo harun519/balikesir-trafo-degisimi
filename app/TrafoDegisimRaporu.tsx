@@ -349,13 +349,23 @@ function degisimFasliEtiketi(val: string) {
 }
 
 export default function TrafoDegisimRaporu({
-  supabase, kayitlar, userId, onBack, onSaved,
+  supabase, kayitlar, userId, onBack, onSaved, initialRecordId = null, initialPrefill = null,
 }: {
   supabase: any;
   kayitlar: TransformerRecord[];
   userId: string;
   onBack: () => void;
   onSaved: (recordId: number, created: boolean) => Promise<void> | void;
+  initialRecordId?: number | null;
+  initialPrefill?: {
+    ilce?: string;
+    mahalle?: string;
+    tr?: string;
+    lokasyonId?: string;
+    trafoId?: string;
+    montajYeri?: string;
+    guc?: string;
+  } | null;
 }) {
   const previewRef = useRef<HTMLDialogElement>(null);
   const previewPageRef = useRef<HTMLDivElement>(null);
@@ -430,8 +440,34 @@ export default function TrafoDegisimRaporu({
   }
 
   useEffect(() => {
+    if (initialRecordId) {
+      void kayitSec(String(initialRecordId));
+      return;
+    }
+    if (initialPrefill) {
+      const fresh = baseForm({ id: 0 });
+      setRecordId("__new__");
+      setKayitliForm(null);
+      setMesaj("");
+      setHata("");
+      setForm({
+        ...fresh,
+        ilce: initialPrefill.ilce || fresh.ilce,
+        mahalle: initialPrefill.mahalle || fresh.mahalle,
+        trafoBolgeAdi: initialPrefill.tr || fresh.trafoBolgeAdi,
+        trafoBolgeNo: initialPrefill.lokasyonId || fresh.trafoBolgeNo,
+        trafoId: initialPrefill.trafoId || fresh.trafoId,
+        montajYeri: initialPrefill.montajYeri || fresh.montajYeri,
+        sokulen: {
+          ...fresh.sokulen,
+          guc: initialPrefill.guc || fresh.sokulen.guc,
+        },
+      });
+      setTaslakDurumu("Haritadan dolduruldu · Taslak otomatik kaydedilecek");
+      setKayitDurumu("Haritadan seçilen trafo bilgileri forma aktarıldı. Kaydedince ana kayıtlara eklenecek.");
+      return;
+    }
     void kayitSec("__new__");
-    // Form ilk açılışta yeni değişim hazırlama modunda başlar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
