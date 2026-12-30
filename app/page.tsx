@@ -679,6 +679,8 @@ return()=>{window.removeEventListener("trafo-harita-yeni-kayit",fromMap);window.
       sokulen_tamir_firmasi:k.sokulen_tamir_firmasi||"",sokulen_yuklenici:k.sokulen_yuklenici||"",takilan_gucu:k.takilan_gucu||"",
       takilan_gerilim:k.takilan_gerilim||"",takilan_markasi:k.takilan_markasi||"",takilan_seri_no:k.takilan_seri_no||"",takilan_imal_yili:k.takilan_imal_yili||"",
       takilan_trafo_tipi:k.takilan_trafo_tipi||"",takilan_tamir_yili:k.takilan_tamir_yili||"",takilan_tamir_firmasi:k.takilan_tamir_firmasi||"",
+      sokulen_baglanti_grubu:k.sokulen_baglanti_grubu||"",sokulen_uk:k.sokulen_uk||"",
+      takilan_baglanti_grubu:k.takilan_baglanti_grubu||"",takilan_uk:k.takilan_uk||"",
       tarih:k.tarih||"",degisim_nedeni:k.degisim_nedeni||"",aciklama:k.aciklama||"",
     });
     setDuzenlenenId(k.id);setFormAdim(1);sayfayaGit("yeni");
