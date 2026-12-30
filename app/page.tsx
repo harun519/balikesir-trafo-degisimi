@@ -535,9 +535,6 @@ async function kayitlariGetir(){
     }});
   }
   setSayfa("raporlar");setMobilMenuAcik(false);
-  if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});
-  window.dispatchEvent(new Event("trafo-harita-kapat"));window.scrollTo({top:0,behavior:"instant"});
-};
 window.addEventListener("trafo-harita-yeni-kayit",fromMap);
 window.addEventListener("trafo-harita-degisim-formu",fromMapReport);
 return()=>{window.removeEventListener("trafo-harita-yeni-kayit",fromMap);window.removeEventListener("trafo-harita-degisim-formu",fromMapReport);};
