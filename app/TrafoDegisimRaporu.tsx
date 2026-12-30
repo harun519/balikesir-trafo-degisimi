@@ -365,8 +365,17 @@ export default function TrafoDegisimRaporu({
     trafoId?: string;
     montajYeri?: string;
     guc?: string;
+    sokulen?: {
+      marka?: string;
+      seriNo?: string;
+      imalYili?: string;
+      gerilim?: string;
+      guc?: string;
+      tipi?: string;
+      tamirFirmasi?: string;
+      tamirTarihi?: string;
+    };
   } | null;
-}) {
   const previewRef = useRef<HTMLDialogElement>(null);
   const previewPageRef = useRef<HTMLDivElement>(null);
   const [pdfIndiriliyor, setPdfIndiriliyor] = useState(false);
@@ -444,7 +453,7 @@ export default function TrafoDegisimRaporu({
       void kayitSec(String(initialRecordId));
       return;
     }
-    if (initialPrefill) {
+   if (initialPrefill) {
       const fresh = baseForm({ id: 0 });
       setRecordId("__new__");
       setKayitliForm(null);
@@ -458,13 +467,26 @@ export default function TrafoDegisimRaporu({
         trafoBolgeNo: initialPrefill.lokasyonId || fresh.trafoBolgeNo,
         trafoId: initialPrefill.trafoId || fresh.trafoId,
         montajYeri: initialPrefill.montajYeri || fresh.montajYeri,
-        sokulen: {
-          ...fresh.sokulen,
-          guc: initialPrefill.guc || fresh.sokulen.guc,
-        },
+        sokulen: initialPrefill.sokulen
+          ? {
+              ...fresh.sokulen,
+              marka: initialPrefill.sokulen.marka || "",
+              seriNo: initialPrefill.sokulen.seriNo || "",
+              imalYili: initialPrefill.sokulen.imalYili || "",
+              gerilim: initialPrefill.sokulen.gerilim || "",
+              guc: initialPrefill.sokulen.guc || "",
+              tipi: initialPrefill.sokulen.tipi || "",
+              tamirFirmasi: initialPrefill.sokulen.tamirFirmasi || "",
+              tamirTarihi: initialPrefill.sokulen.tamirTarihi || "",
+            }
+          : fresh.sokulen,
       });
       setTaslakDurumu("Haritadan dolduruldu · Taslak otomatik kaydedilecek");
-      setKayitDurumu("Haritadan seçilen trafo bilgileri forma aktarıldı. Kaydedince ana kayıtlara eklenecek.");
+      setKayitDurumu(
+        initialPrefill.sokulen
+          ? "Bu lokasyondaki en son takılan trafo bilgileri SÖKÜLEN TRAFO alanına aktarıldı. Kaydedince yeni kayıt olarak eklenecek."
+          : "Bu lokasyonda önceki değişim kaydı yok. Konum bilgileri aktarıldı, trafo alanları boş bırakıldı."
+      );
       return;
     }
     void kayitSec("__new__");
