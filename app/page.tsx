@@ -94,6 +94,7 @@ export default function Home() {
   const [sifreMesaj,setSifreMesaj]=useState("");
   const [sifreIslem,setSifreIslem]=useState(false);
   const [sayfa,setSayfa]=useState<Sayfa>("dashboard");
+  const [raporBaslangic,setRaporBaslangic]=useState<{recordId?:number|null;prefill?:{ilce?:string;mahalle?:string;tr?:string;lokasyonId?:string;trafoId?:string;montajYeri?:string;guc?:string}|null}|null>(null);
   const [kayitlar,setKayitlar]=useState<TrafoKaydi[]>([]);
   const [manuelGuncelleniyor,setManuelGuncelleniyor]=useState(false);
   const [sonManuelGuncelleme,setSonManuelGuncelleme]=useState("");
@@ -486,8 +487,34 @@ async function kayitlariGetir(){
       if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});
       window.dispatchEvent(new Event("trafo-harita-kapat"));window.scrollTo({top:0,behavior:"instant"});
     };
-    window.addEventListener("trafo-harita-yeni-kayit",fromMap);return()=>window.removeEventListener("trafo-harita-yeni-kayit",fromMap);
-  },[duzenleyebilir]);
+    const fromMapReport=(event:Event)=>{
+  if(!duzenleyebilir)return;
+  const data=(event as CustomEvent).detail||{};if(!data.lokasyonId)return;
+  const eslesen=kayitlar.find(k=>
+    (data.lokasyonId&&String(k.lokasyon_id||"").trim()===String(data.lokasyonId).trim())||
+    (data.trafoId&&String(k.trafo_id||"").trim()===String(data.trafoId).trim())
+  );
+  if(eslesen){
+    setRaporBaslangic({recordId:eslesen.id,prefill:null});
+  }else{
+    setRaporBaslangic({recordId:null,prefill:{
+      ilce:String(data.ilce||"").toLocaleUpperCase("tr-TR"),
+      mahalle:String(data.mahalle||""),
+      tr:String(data.tr||""),
+      lokasyonId:String(data.lokasyonId),
+      trafoId:String(data.trafoId||""),
+      montajYeri:String(data.trafoTipi||""),
+      guc:String(data.guc||""),
+    }});
+  }
+  setSayfa("raporlar");setMobilMenuAcik(false);
+  if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});
+  window.dispatchEvent(new Event("trafo-harita-kapat"));window.scrollTo({top:0,behavior:"instant"});
+};
+window.addEventListener("trafo-harita-yeni-kayit",fromMap);
+window.addEventListener("trafo-harita-degisim-formu",fromMapReport);
+return()=>{window.removeEventListener("trafo-harita-yeni-kayit",fromMap);window.removeEventListener("trafo-harita-degisim-formu",fromMapReport);};
+},[duzenleyebilir,kayitlar]);
 
   function sayfayaGit(s:Sayfa){
     if((s==="loglar"||s==="markalar")&&!yonetici)return;
