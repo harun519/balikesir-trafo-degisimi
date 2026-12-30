@@ -94,7 +94,7 @@ export default function Home() {
   const [sifreMesaj,setSifreMesaj]=useState("");
   const [sifreIslem,setSifreIslem]=useState(false);
   const [sayfa,setSayfa]=useState<Sayfa>("dashboard");
-  const [raporBaslangic,setRaporBaslangic]=useState<{recordId?:number|null;prefill?:{ilce?:string;mahalle?:string;tr?:string;lokasyonId?:string;trafoId?:string;montajYeri?:string;guc?:string}|null}|null>(null);
+  const [raporBaslangic,setRaporBaslangic]=useState<{recordId?:number|null;prefill?:{ilce?:string;mahalle?:string;tr?:string;lokasyonId?:string;trafoId?:string;montajYeri?:string;guc?:string;sokulen?:{marka?:string;seriNo?:string;imalYili?:string;gerilim?:string;guc?:string;tipi?:string;tamirFirmasi?:string;tamirTarihi?:string}}|null}|null>(null);
   const [kayitlar,setKayitlar]=useState<TrafoKaydi[]>([]);
   const [manuelGuncelleniyor,setManuelGuncelleniyor]=useState(false);
   const [sonManuelGuncelleme,setSonManuelGuncelleme]=useState("");
@@ -488,12 +488,39 @@ async function kayitlariGetir(){
       window.dispatchEvent(new Event("trafo-harita-kapat"));window.scrollTo({top:0,behavior:"instant"});
     };
     const fromMapReport=(event:Event)=>{
-  if(!duzenleyebilir)return;
-  const data=(event as CustomEvent).detail||{};if(!data.lokasyonId)return;
-  const eslesen=kayitlar.find(k=>
-    (data.lokasyonId&&String(k.lokasyon_id||"").trim()===String(data.lokasyonId).trim())||
-    (data.trafoId&&String(k.trafo_id||"").trim()===String(data.trafoId).trim())
-  );
+      if(!duzenleyebilir)return;
+      const data=(event as CustomEvent).detail||{};if(!data.lokasyonId)return;
+      const sonKayit=[...kayitlar]
+        .filter(k=>
+          (data.lokasyonId&&String(k.lokasyon_id||"").trim()===String(data.lokasyonId).trim())||
+          (data.trafoId&&String(k.trafo_id||"").trim()===String(data.trafoId).trim())
+        )
+        .sort((a,b)=>String(b.tarih||"").localeCompare(String(a.tarih||""))||(Number(b.id||0)-Number(a.id||0)))[0];
+      setRaporBaslangic({
+        recordId:null,
+        prefill:{
+          ilce:String(data.ilce||sonKayit?.ilce||"").toLocaleUpperCase("tr-TR"),
+          mahalle:String(data.mahalle||sonKayit?.mahalle||""),
+          tr:String(data.tr||sonKayit?.tr||""),
+          lokasyonId:String(data.lokasyonId),
+          trafoId:String(data.trafoId||sonKayit?.trafo_id||""),
+          montajYeri:String(data.trafoTipi||sonKayit?.trafo_tipi||""),
+          sokulen:sonKayit?{
+            marka:sonKayit.takilan_markasi||"",
+            seriNo:sonKayit.takilan_seri_no||"",
+            imalYili:sonKayit.takilan_imal_yili||"",
+            gerilim:sonKayit.takilan_gerilim||"",
+            guc:sonKayit.takilan_gucu||"",
+            tipi:sonKayit.takilan_trafo_tipi||"",
+            tamirFirmasi:sonKayit.takilan_tamir_firmasi||"",
+            tamirTarihi:sonKayit.takilan_tamir_yili||"",
+          }:undefined,
+        },
+      });
+      setSayfa("raporlar");setMobilMenuAcik(false);
+      if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});
+      window.dispatchEvent(new Event("trafo-harita-kapat"));window.scrollTo({top:0,behavior:"instant"});
+    };
   if(eslesen){
     setRaporBaslangic({recordId:eslesen.id,prefill:null});
   }else{
